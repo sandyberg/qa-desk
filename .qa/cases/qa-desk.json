@@ -1,0 +1,508 @@
+[
+  {
+    "id": "QAD-65-TC1",
+    "ticket": "QAD-65",
+    "title": "A first-time visitor can tell what QA Desk is and what to do first",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira, nothing to sign in to.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1",
+    "steps": [
+      "Open the start page and wait until the ticket list on the left shows tickets.",
+      "Read the blue box at the top of the page, without clicking anything.",
+      "Look at the first ticket in the list on the left and at the ticket page to its right."
+    ],
+    "checks": [
+      {
+        "check": "The blue box says in plain words what QA Desk is (a testing desk for Jira tickets) and lists the steps \"Pick a ticket\", \"Read what's different\", \"Run its test cases\" and \"Record the result\".",
+        "guards": "A first-time visitor can't tell what the page is for."
+      },
+      {
+        "check": "The list on the left shows KAN-2 \"Cart with free shipping on orders over $50\" and KAN-4 \"Promo code SAVE10 for 10% off\", each with where its code is deployed (for example \"UAT ✓\") and how many cases passed (\"0/7 passed\", \"0/3 passed\")."
+      },
+      {
+        "check": "The ticket page has a \"Next:\" line that says what to do first, and an \"I'll test this\" button next to \"Nobody is testing this yet\"."
+      },
+      {
+        "check": "No visible text uses the words MCP, connector, snapshot, artifact, TC or AC.",
+        "guards": "Internal names in the UI."
+      }
+    ]
+  },
+  {
+    "id": "QAD-65-TC2",
+    "ticket": "QAD-65",
+    "title": "Claiming a ticket shows who is testing it, in the page and the list",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. The stand-in signs you in as \"Mitch Sandberg\".",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1",
+    "steps": [
+      "Click KAN-4 \"Promo code SAVE10 for 10% off\" in the list on the left.",
+      "Click \"I'll test this\" near the top of the ticket page.",
+      "Look at the line where the button was, and at KAN-4 in the list on the left.",
+      "Click \"Stop testing\"."
+    ],
+    "checks": [
+      {
+        "check": "After step 2 the line reads \"You are testing this, since just now\" with a \"Stop testing\" button."
+      },
+      {
+        "check": "After step 2, KAN-4 in the list on the left shows \"You\" where it said \"No tester\", and the \"Nobody testing\" filter above the list counts 1 instead of 2."
+      },
+      {
+        "check": "After step 4 the line reads \"Nobody is testing this yet\" again with the \"I'll test this\" button."
+      }
+    ]
+  },
+  {
+    "id": "QAD-65-TC3",
+    "ticket": "QAD-65",
+    "title": "Record a failed case: send the ticket back to the developer",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. Nothing is sent to a real Jira.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&scenario=record",
+    "preconditions": [
+      "The start URL loads two failed runs and one passed run for KAN-2 and opens KAN-2 at \"Record the result\"."
+    ],
+    "steps": [
+      "Wait 3 seconds for the page to settle on KAN-2. Find the section titled \"Record the result\" (scroll if needed).",
+      "In the row for Case 1, click \"Decide what it means\".",
+      "In the panel that opens on the right, leave \"Part of this ticket\" chosen and \"Move KAN-2 to In Progress\" ticked.",
+      "Click \"Send back to developer\" at the bottom of the panel, wait 2 seconds, then click \"Close\".",
+      "Scroll to the top of the ticket page."
+    ],
+    "checks": [
+      {
+        "check": "Before step 2, \"Record the result\" lists 2 failures (Case 1 and Case 3), each with what was seen (for example \"Shipping reads $5.99, Total $65.97\") and a \"Decide what it means\" button."
+      },
+      {
+        "check": "The panel names the ticket, case and environment at the top (\"KAN-2 · Case 1 · UAT\"), offers the four choices \"Part of this ticket\", \"A separate bug\", \"The case is wrong\" and \"Environment problem\", shows the Jira comment it will post, and says \"Nothing changes in Jira until you click\" the button."
+      },
+      {
+        "check": "After step 4 the top of the ticket says \"Sent back by QA\", the Status reads \"In Progress\", and KAN-2 is no longer in the \"In QA\" list on the left.",
+        "guards": "The send-back silently does nothing, or leaves the ticket in QA."
+      }
+    ]
+  },
+  {
+    "id": "QAD-65-TC4",
+    "ticket": "QAD-65",
+    "title": "Guided run: mark checks pass and fail, and the result is saved",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira and a stand-in Claude.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1#KAN-4",
+    "steps": [
+      "Wait until KAN-4 \"Promo code SAVE10 for 10% off\" is open, then scroll down to \"TEST CASES\".",
+      "On Case 1, click \"Guided run\" and wait until each check under WHAT TO CHECK has Pass, Fail and Can't tell buttons.",
+      "Click Pass on every check except the last one; click Fail on the last one and type \"Total did not change\" in the note box that appears.",
+      "Click \"Save result\"."
+    ],
+    "checks": [
+      {
+        "check": "Before step 4, \"Save result\" is enabled only once every check is marked and the failed check has a note."
+      },
+      {
+        "check": "After step 4 Case 1 shows it failed (a red FAIL or \"Failed\") with the note \"Total did not change\", and the counts beside TEST CASES read \"Failed 1\"."
+      },
+      {
+        "check": "After step 4 a \"Record the result\" section lists Case 1's failure with a \"Decide what it means\" button."
+      }
+    ]
+  },
+  {
+    "id": "QAD-65-TC5",
+    "ticket": "QAD-65",
+    "title": "Passed cases stay out of the way; a failure can be decided from its own card",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. Nothing is sent to a real Jira.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&scenario=record",
+    "preconditions": [
+      "The start URL loads two failed runs (Case 1 and Case 3) and one passed run (Case 2) for KAN-2."
+    ],
+    "steps": [
+      "Wait 3 seconds, then scroll to TEST CASES on KAN-2.",
+      "Look at Case 1, Case 2 and Case 3.",
+      "On Case 2, click \"Show\".",
+      "On Case 3, click \"Decide what this failure means\"."
+    ],
+    "checks": [
+      {
+        "check": "Above Case 1 a single line reads \"Account, every case\" with the guest shopper account, and Case 1's card has no Account box of its own."
+      },
+      {
+        "check": "Before step 3, Case 2 is a single line with its title, \"passed in UAT\" and a \"Show\" button; Case 1 and Case 3 show their steps and checks."
+      },
+      {
+        "check": "After step 3, Case 2 shows its steps and its checks marked PASS."
+      },
+      {
+        "check": "After step 4 a panel opens on the right headed \"KAN-2 · Case 3 · UAT\" with the choices \"Part of this ticket\", \"A separate bug\", \"The case is wrong\" and \"Environment problem\"."
+      }
+    ]
+  },
+  {
+    "id": "QAD-67-TC1",
+    "ticket": "QAD-67",
+    "title": "A flag rolled out to some users reads as partly on, not as Off",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. The demo's Prod flags roll promo-codes out to 10% of users.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1#KAN-4",
+    "steps": [
+      "Wait until KAN-4 \"Promo code SAVE10 for 10% off\" is open.",
+      "Click the \"Deployed\" box in the row of boxes below Ask Claude, and read the table that opens.",
+      "Scroll down to Case 2 under TEST CASES."
+    ],
+    "checks": [
+      {
+        "check": "In the table, the promo-codes row reads ON for Dev and UAT, and for Prod reads \"On for 10% of users, off for everyone else\" in an amber box, not \"OFF\".",
+        "guards": "A partial rollout shown as Off, so the tester thinks users can't see the feature."
+      },
+      {
+        "check": "The \"Deployed\" box says a flag differs."
+      },
+      {
+        "check": "Case 2 shows a warning that it needs promo-codes OFF but the flag is only partly on in Prod, and that what you see depends on the account you test with."
+      }
+    ]
+  },
+  {
+    "id": "QAD-68-TC1",
+    "ticket": "QAD-68",
+    "title": "Needs attention: tickets whose Jira status, code and flags disagree are listed and explained",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. The start URL pretends KAN-2's and KAN-4's code already reached Prod; KAN-3 is closed in Jira but its code isn't in Prod.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&prod=KAN-2,KAN-4",
+    "steps": [
+      "Wait until the ticket list on the left shows tickets, and read the \"NEEDS ATTENTION\" box above the list.",
+      "Click \"Shipped before QA passed it\" in that box.",
+      "Click \"Users can see it, not passed yet\" in the box, then click KAN-4 in the list.",
+      "Click \"Closed, but not in Prod\" in the box.",
+      "Click \"Show all tickets\" next to the explanation above the list."
+    ],
+    "checks": [
+      {
+        "check": "The NEEDS ATTENTION box lists \"Users can see it, not passed yet\" 1, \"Shipped before QA passed it\" 2 and \"Closed, but not in Prod\" 1, and nothing with a count of 0.",
+        "guards": "Risky tickets hidden among the others."
+      },
+      {
+        "check": "After step 2 the list shows exactly KAN-2 and KAN-4, and above it a sentence explains the filter (code in Prod, QA hasn't passed it)."
+      },
+      {
+        "check": "After step 3 the KAN-4 page shows a highlighted line \"Needs attention: Users can see it, not passed yet.\" that says promo-codes is on for 10% of users in Prod and QA hasn't passed it, and doesn't also repeat \"Shipped before QA passed it\"."
+      },
+      {
+        "check": "After step 4 the list shows only KAN-3, which is Done."
+      },
+      {
+        "check": "After step 5 the list is back to the normal In QA list (KAN-2 and KAN-4) with \"In QA\" selected."
+      }
+    ]
+  },
+  {
+    "id": "QAD-69-TC1",
+    "ticket": "QAD-69",
+    "title": "A closed ticket shows why QA passed it, with its earlier round and evidence",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. The start URL loads KAN-1's runs: Case 1 failed and was sent back on Dec 2, then both cases passed on Dec 3 (Case 1 by Claude).",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&scenario=done",
+    "preconditions": [
+      "The start URL opens the \"Done, last 90 days\" list with KAN-1 selected."
+    ],
+    "steps": [
+      "Wait 3 seconds, then read the list on the left and the green box at the top of KAN-1.",
+      "Click \"1 earlier round: sent back to the developer\" in the green box.",
+      "Scroll down to EVIDENCE and click \"Show\" on case 2."
+    ],
+    "checks": [
+      {
+        "check": "The list's filter reads \"Done, last 90 days\", KAN-1's row says \"Passed by QA · Dec 3\" and KAN-3's row says \"Closed without a QA pass\"."
+      },
+      {
+        "check": "KAN-1's green box says it was passed by QA on Dec 3 in UAT, that 2 of 2 cases passed (1 by Claude, 1 by a tester), when it closed in Jira and that its code is in Prod.",
+        "guards": "A closed ticket with no record of why it passed."
+      },
+      {
+        "check": "The page has no \"I'll test this\" button and no Status or Assignee menus.",
+        "guards": "Closed tickets look like work still to do."
+      },
+      {
+        "check": "After step 2 the round lists Dec 2, Case 1 failed in UAT, with what was seen (\"Products page shows 3 products, not 4\")."
+      },
+      {
+        "check": "After step 3 case 2 shows its check marked PASS with the note \"Price shows $24.00\"."
+      }
+    ]
+  },
+  {
+    "id": "QAD-70-TC1",
+    "ticket": "QAD-70",
+    "title": "Releases tab: next release verdict, flags, waiting on a flag, and what shipped in each deploy",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. The start URL pretends KAN-4's code reached Prod in a new deploy with promo-codes off there; KAN-1 passed QA and shipped on Dec 4.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&scenario=rel&prod=KAN-4&flagoff=promo-codes",
+    "steps": [
+      "Wait 3 seconds. The Releases tab is open; read the whole page.",
+      "In \"Shipped, waiting on a flag\", click \"Retest in Prod\"."
+    ],
+    "checks": [
+      {
+        "check": "\"Next release\" is marked NOT READY, says 2 tickets haven't passed QA, and lists KAN-2 (\"In QA: 0 of 7 cases run\") and KAN-3 (\"Closed without a QA pass\"), each showing UAT ✓ and Prod ✗.",
+        "guards": "A release looks ready when it isn't."
+      },
+      {
+        "check": "\"Can each flag go on in Prod?\" lists promo-codes as NOT YET because KAN-4 hasn't passed QA."
+      },
+      {
+        "check": "\"Shipped, waiting on a flag\" lists KAN-4 with promo-codes off and a \"Retest in Prod\" button."
+      },
+      {
+        "check": "\"Released, last 90 days\" shows two deploys, newest first: one with KAN-4 (\"Shipped without a QA pass\") and the Dec 4 deploy 6c092de with KAN-1 (\"Passed by QA · Dec 3\")."
+      },
+      {
+        "check": "After step 2 the KAN-4 ticket page is open on the Testing tab and its test cases are set to test in Prod (Prod is selected next to \"Testing in\")."
+      }
+    ]
+  },
+  {
+    "id": "QAD-40-TC1",
+    "ticket": "QAD-40",
+    "title": "Release-day checklist: the right cases to run in Prod after the deploy and after a flag is turned on",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. The start URL makes promo-codes fully off in Prod.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&scenario=rel&flagoff=promo-codes",
+    "steps": [
+      "Wait 3 seconds. On the Releases tab, in the Next release card, click \"Release-day checklist\" to open it.",
+      "Tick the box next to the first case in the checklist.",
+      "Click \"Show as text to paste\".",
+      "Click the link for \"KAN-2 Case 1\" in the checklist."
+    ],
+    "checks": [
+      {
+        "check": "The checklist heading says 4 cases to run in Prod. A single \"Account, every case\" line names the guest shopper account."
+      },
+      {
+        "check": "Under \"Right after the deploy to Prod\" it lists KAN-4 Case 2 (no promo code box while the flag is off), KAN-2 Case 1 and KAN-2 Case 6. Under \"After turning on promo-codes in Prod\" it lists KAN-4 Case 1.",
+        "guards": "A smoke list that tests a flagged feature before the flag is on."
+      },
+      {
+        "check": "It says KAN-3 has no cases yet and should be checked by hand."
+      },
+      {
+        "check": "After step 2 the first case is struck through, and after step 3 a text box shows the checklist as plain text starting \"Smoke checklist for the next release\" with \"[ ]\" lines."
+      },
+      {
+        "check": "After step 4 the KAN-2 ticket page is open with Prod selected next to \"Testing in\"."
+      }
+    ]
+  },
+  {
+    "id": "QAD-68-TC2",
+    "ticket": "QAD-68",
+    "title": "A ticket waiting in QA longer than the team's limit shows under Needs attention, with when it entered QA",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira. The start URL pretends KAN-2 moved to In QA on Nov 28; the team's limit is 3 days.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&qasince=KAN-2:2026-11-28",
+    "steps": [
+      "Wait until the ticket list shows tickets and read the NEEDS ATTENTION box.",
+      "Click \"Waiting in QA over 3 days\" in that box, then click KAN-2 in the list."
+    ],
+    "checks": [
+      {
+        "check": "The NEEDS ATTENTION box has \"Waiting in QA over 3 days\" with a count of 1."
+      },
+      {
+        "check": "After step 2 the list shows only KAN-2, and the KAN-2 page's top line says \"In QA since Nov 28\"."
+      },
+      {
+        "check": "The KAN-2 page has a highlighted line \"Needs attention: Waiting in QA over 3 days.\" saying how many days it has been in QA, since Nov 28, and that QA hasn't passed it.",
+        "guards": "Tickets left in QA for days without anyone noticing."
+      }
+    ]
+  },
+  {
+    "id": "QAD-71-TC1",
+    "ticket": "QAD-71",
+    "title": "With fix versions on, a shipped ticket without one can get it from the Releases tab, after confirming",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira (no real Jira change). The start URL turns fix versions on, puts KAN-2 and KAN-4 in Prod in one deploy, and gives KAN-2 fix version 1.4 and KAN-1 fix version 1.3.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&scenario=rel&prod=KAN-2,KAN-4&fixv=KAN-1:1.3,KAN-2:1.4",
+    "steps": [
+      "Wait for the Releases page and read the \"Released, last 90 days\" and \"Shipped without a fix version\" sections.",
+      "In \"Shipped without a fix version\", leave 1.4 chosen and click \"Add to Jira…\".",
+      "Read what it says, then click \"Add 1.4\"."
+    ],
+    "checks": [
+      {
+        "check": "\"Released, last 90 days\" names the newest deploy \"Fix version 1.4\" and the KAN-1 deploy \"Fix version 1.3\"."
+      },
+      {
+        "check": "\"Shipped without a fix version\" lists only KAN-4, with 1.4 chosen and a note that other tickets in that deploy have 1.4."
+      },
+      {
+        "check": "After step 2, before anything changes, it says this sets Fix versions on KAN-4 in Jira to 1.4 and that nothing else changes, with \"Add 1.4\" and \"Cancel\" buttons.",
+        "guards": "Changing Jira without the tester seeing exactly what will change."
+      },
+      {
+        "check": "After step 3 a message says fix version 1.4 was added to KAN-4 in Jira, and KAN-4 is no longer listed under \"Shipped without a fix version\" (the section is gone, since no ticket is left in it)."
+      }
+    ]
+  },
+  {
+    "id": "QAD-56-TC1",
+    "ticket": "QAD-56",
+    "title": "With a cases repo configured, each case says whether it matches the repo, and Save to repo shows the file to commit",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in helper. The start URL configures a cases repo whose KAN-2 file has cases 1 and 2, case 1 with older wording.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&repocases=1#KAN-2",
+    "steps": [
+      "Wait for KAN-2's page and scroll to its Test cases.",
+      "Click \"Save to repo…\" in the yellow note above the cases."
+    ],
+    "checks": [
+      {
+        "check": "Above the cases a note says 1 case differs from the repo and 5 aren't in it yet, naming .qa/cases/KAN-2.json in demo/shop."
+      },
+      {
+        "check": "Case 1's line says \"Differs from the repo\", case 2's says \"In the repo\", and case 3's says \"Not in the repo yet\"."
+      },
+      {
+        "check": "After step 2 it explains QA Desk doesn't change the repo itself, says to replace the file and open a pull request, and shows the file's JSON (starting with \"[\" and containing \"KAN-2-TC1\") with a \"Copy the file\" button.",
+        "guards": "QA Desk changing the team's repo without review."
+      }
+    ]
+  },
+  {
+    "id": "QAD-61-TC1",
+    "ticket": "QAD-61",
+    "title": "A failure that matches an open bug is linked to it, not filed again",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira and Claude. KAN-2 case 3 failed with Subtotal $99.98000000000002; KAN-6 is an open bug about long decimals.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&scenario=record&open=1&known=1",
+    "steps": [
+      "Wait for the panel \"What does this failure mean?\" to open on KAN-2 Case 3, and for Claude's answer to appear in it."
+    ],
+    "checks": [
+      {
+        "check": "Claude's answer says it thinks this is a separate bug, and its reason names KAN-6 and the long decimals."
+      },
+      {
+        "check": "Instead of a new-bug form, the panel says \"Already filed: KAN-6\" with KAN-6's title, and that QA Desk links KAN-6 to KAN-2 and comments, with no new bug.",
+        "guards": "Filing the same bug twice."
+      },
+      {
+        "check": "The main button reads \"Link KAN-6 and comment\", and a link \"It's a different bug: file a new one\" is offered."
+      }
+    ]
+  },
+  {
+    "id": "QAD-23-TC1",
+    "ticket": "QAD-23",
+    "title": "Draft a Playwright test from a browser case: the draft names the file and the command, and QA Desk doesn't save it to the repo",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in helper and a stand-in Claude that answers with a sample Playwright file.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1#KAN-2",
+    "steps": [
+      "Wait for KAN-2's page and scroll to case 1, \"Free shipping at $50 or more\".",
+      "Click \"Draft a Playwright test\" next to case 1's run buttons and wait for the draft.",
+      "Click \"Hide\" under the draft."
+    ],
+    "checks": [
+      {
+        "check": "Before step 2, case 1 shows a \"Draft a Playwright test\" link beside \"Guided run\" and \"Auto QA run\"."
+      },
+      {
+        "check": "After step 2, a \"Playwright test (draft)\" note says Claude wrote it without seeing the app, names e2e/kan-2-tc1.spec.ts and the command npx playwright test e2e/kan-2-tc1.spec.ts, and says QA Desk doesn't add it to the repo.",
+        "guards": "A generated test presented as finished, or saved to the team's repo without review."
+      },
+      {
+        "check": "The draft shows TypeScript that imports from \"@playwright/test\" with a test named \"KAN-2-TC1: Free shipping at $50 or more\", and there's a \"Copy the test\" button."
+      },
+      {
+        "check": "After step 3 the draft is gone and the \"Draft a Playwright test\" link is back."
+      }
+    ]
+  },
+  {
+    "id": "QAD-45-TC1",
+    "ticket": "QAD-45",
+    "title": "Find an account: accounts that fit come with proof, near misses say why, and QA Desk only reads the test data",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in helper and Claude. The start URL gives KAN-4's case 1 the account line \"A shopper who can sign in and has a saved address.\"; the helper reads the demo shop's real UAT test database.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&acct=1#KAN-4",
+    "steps": [
+      "Wait for KAN-4's page and scroll to case 1, \"SAVE10 takes 10% off the subtotal\".",
+      "Click \"Find an account\" at the end of case 1's Account line and wait for the answer.",
+      "Open \"How QA Desk checked\" in the answer."
+    ],
+    "checks": [
+      {
+        "check": "Before step 2, case 1's Account line reads \"A shopper who can sign in and has a saved address.\" followed by a \"Find an account\" link; the guest-shopper cases have no such link."
+      },
+      {
+        "check": "After step 2, under \"Accounts in UAT that fit\", has.address@test.example.com and loyal@test.example.com each have a Copy button and two ✓ lines of proof (can sign in, has a saved address)."
+      },
+      {
+        "check": "Under \"Look right, but don't fit\", moved.away@test.example.com says its address was removed and closed@test.example.com says the account was closed.",
+        "guards": "Suggesting an account that will fail the case for the wrong reason."
+      },
+      {
+        "check": "After step 3 it lists the conditions and 2 SELECT queries, the first with a row count of 5 rows, and the answer says QA Desk only read UAT's test data and that passwords aren't shown.",
+        "guards": "Changing test data, or showing passwords."
+      }
+    ]
+  },
+  {
+    "id": "QAD-39-TC1",
+    "ticket": "QAD-39",
+    "title": "Code found through a linked ticket is listed with the ticket's code and marked with the linked key",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in helper. The start URL gives KAN-2 a subtask, KAN-8 \"Cart totals API\", whose commit added server/totals.mjs.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1&linked=1#KAN-2",
+    "steps": [
+      "Wait for KAN-2's page. If the \"Does the code match the ticket?\" panel isn't open, click the \"Code vs ticket\" tile.",
+      "In that panel, open \"Code changes\"."
+    ],
+    "checks": [
+      {
+        "check": "Above the file list a line reads \"Includes code from KAN-8 (a subtask: Cart totals API), linked in Jira.\""
+      },
+      {
+        "check": "The files under sandyberg/qadesk-demo-app include public/cart.html (with no \"via\" label) and server/totals.mjs followed by \"via KAN-8\".",
+        "guards": "Code from a linked ticket mixed in without saying where it came from."
+      }
+    ]
+  }
+]

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "KAN-1-TC1",
+    "ticket": "KAN-1",
+    "title": "Sign in: empty fields, wrong password, then the right one",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Test shopper tester@example.com, password demo123 (demo account, also in the demo app's README)",
+    "url": "http://127.0.0.1:4180/login.html",
+    "covers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "steps": [
+      "Open the sign-in page (Sign in, top right of any page).",
+      "Click \"Sign in\" with Email and Password empty.",
+      "Type tester@example.com in Email and nope in Password, then click \"Sign in\".",
+      "Replace the password with demo123 and click \"Sign in\"."
+    ],
+    "checks": [
+      {
+        "check": "The page heading reads \"Sign in to Demo Shop\", with an Email field, a Password field and a \"Sign in\" button."
+      },
+      {
+        "check": "After step 2, the message \"Email and password are required.\" appears and you stay on the sign-in page."
+      },
+      {
+        "check": "After step 3, the message \"Invalid email or password.\" appears. It must not say which of the two was wrong.",
+        "guards": "Telling attackers which emails have accounts"
+      },
+      {
+        "check": "After step 4, the page shows \"Welcome back, Tester!\""
+      }
+    ],
+    "source": "human"
+  },
+  {
+    "id": "KAN-1-TC2",
+    "ticket": "KAN-1",
+    "title": "Sign in ignores email case and spaces",
+    "level": "unit",
+    "automation": "manual",
+    "covers": [
+      5
+    ],
+    "steps": [
+      "Run the demo app's unit tests: npm test, in the qadesk-demo-app folder."
+    ],
+    "checks": [
+      {
+        "check": "The test \"email is trimmed and case-insensitive\" in test/auth.test.mjs passes.",
+        "guards": "Testers locked out for typing Tester@Example.com"
+      }
+    ],
+    "notes": "Pure logic, so a unit test is the right level. A browser case would only repeat it.",
+    "source": "human"
+  }
+]

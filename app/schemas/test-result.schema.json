@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qa-desk.local/schemas/test-result.schema.json",
+  "title": "QA Desk test result",
+  "description": "The outcome of running one test case once: by hand, guided (Claude drives, the tester judges each check) or by Auto QA (Claude judges, a tester approves).",
+  "type": "object",
+  "required": [
+    "caseId",
+    "ticket",
+    "status",
+    "runner",
+    "finishedAt",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "caseId": {
+      "type": "string"
+    },
+    "ticket": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "blocked"
+      ]
+    },
+    "runner": {
+      "enum": [
+        "manual",
+        "guided",
+        "auto-qa"
+      ]
+    },
+    "runId": {
+      "type": "string"
+    },
+    "environment": {
+      "type": "string"
+    },
+    "finishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Who ran it (an opaque user id)"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "unsure",
+              "skipped"
+            ]
+          },
+          "observed": {
+            "type": "string",
+            "description": "What was on screen, quoted where it matters"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "A screenshot of what was seen: the artifact asset path (/_blob/<id>)"
+          },
+          "note": {
+            "type": "string",
+            "description": "The tester's note"
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "description": "Auto QA results wait for a tester: pending until approved or rejected.",
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "transcript": {
+      "type": "string",
+      "description": "API runs: each request as curl and what came back. The evidence for API cases."
+    },
+    "needsYou": {
+      "type": "object",
+      "description": "The run stopped because a person is needed: an unexpected sign-in page, or a step the case gives to the tester (QAD-59).",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "detail"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "sign-in",
+            "tester-step",
+            "other"
+          ]
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  }
+}

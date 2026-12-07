@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+node_modules/
+# generated per machine by auto-qa/helper/install.sh
+auto-qa/helper/qa-helper.sh
+auto-qa/helper/host-config.json
+auto-qa/helper/testdata.json
+.DS_Store
+
+# build-test-cases drafts (work in progress, per tester)
+app/data/drafts/
+app/data/runs/
+artifact/dist/
+artifact/data.json
+app/evals/results/
+app/evals/.promptfoo/
+plugins/qa-tools/evals/results/

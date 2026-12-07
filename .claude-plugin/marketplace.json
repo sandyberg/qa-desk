@@ -1,0 +1,14 @@
+{
+  "name": "qa-desk",
+  "description": "QA Desk's plugins: test writing and QA workflow skills for any repo.",
+  "owner": {
+    "name": "QA Desk"
+  },
+  "plugins": [
+    {
+      "name": "qa-tools",
+      "source": "./plugins/qa-tools",
+      "description": "QA skills: test cases from tickets, failure triage, test planning, unit tests that can fail."
+    }
+  ]
+}

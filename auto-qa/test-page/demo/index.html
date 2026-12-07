@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Shop – Sign in</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #f6f7f9; margin: 0; display: grid; place-items: center; min-height: 100vh; }
+  main { background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 2px 12px #0001; width: 320px; }
+  h1 { margin: 0 0 16px; font-size: 22px; }
+  label { display: block; margin: 12px 0 4px; font-size: 14px; }
+  input { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+  button { margin-top: 16px; width: 100%; padding: 10px; border: 0; border-radius: 6px; background: #2457d6; color: #fff; font: inherit; cursor: pointer; }
+  #message { margin-top: 16px; min-height: 24px; }
+  .error { color: #b42318; } .ok { color: #067647; }
+  footer { margin-top: 24px; font-size: 12px; color: #667; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sign in to Demo Shop</h1>
+  <form id="form" novalidate>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="off">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="off">
+    <button type="submit">Sign in</button>
+  </form>
+  <div id="message" role="status"></div>
+  <footer>Demo Shop v1.4.0</footer>
+</main>
+<script>
+  // Test account: tester@example.com / demo123
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const pw = document.getElementById("password").value;
+    const msg = document.getElementById("message");
+    if (!email || !pw) { msg.className = "error"; msg.textContent = "Email and password are required."; return; }
+    if (email === "tester@example.com" && pw === "demo123") { msg.className = "ok"; msg.textContent = "Welcome back, Tester!"; return; }
+    msg.className = "error"; msg.textContent = "Invalid email or password.";
+  });
+</script>
+</body>
+</html>

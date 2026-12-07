@@ -1,0 +1,225 @@
+[
+  {
+    "id": "KAN-2-TC1",
+    "ticket": "KAN-2",
+    "title": "Free shipping at $50 or more",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Guest shopper: no sign-in needed. The cart is kept in this browser.",
+    "url": "http://127.0.0.1:4180/",
+    "covers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "steps": [
+      "Open the cart from \"Cart (N)\" in the header and click \"Empty cart\", then click \"Demo Shop\" in the header to go back to Products.",
+      "Click \"Add to cart\" on Release Day Hoodie and on Sticker Pack ($59.98 in total).",
+      "Open the cart from \"Cart (2)\" in the header."
+    ],
+    "checks": [
+      {
+        "check": "The cart lists \"Release Day Hoodie \u00d7 1\" and \"Sticker Pack \u00d7 1\"."
+      },
+      {
+        "check": "Subtotal reads $59.98."
+      },
+      {
+        "check": "Shipping reads \"Free\" and Total reads $59.98.",
+        "guards": "Charging shipping on orders the ticket says ship free"
+      }
+    ],
+    "notes": "Known mismatch, expected to fail: the ticket says free at $50, the code uses $75 (PM comment on KAN-2). This case fails until the ticket or the code changes.",
+    "source": "human"
+  },
+  {
+    "id": "KAN-2-TC2",
+    "ticket": "KAN-2",
+    "title": "Header cart count goes up with every Add to cart",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Guest shopper: no sign-in needed. The cart is kept in this browser.",
+    "url": "http://127.0.0.1:4180/",
+    "covers": [
+      1
+    ],
+    "steps": [
+      "Open the cart from \"Cart (N)\" in the header and click \"Empty cart\", then click \"Demo Shop\" in the header to go back to Products.",
+      "Click \"Add to cart\" on Release Day Hoodie.",
+      "Click \"Add to cart\" on Release Day Hoodie again.",
+      "Click \"Add to cart\" on Bug Hunter Tee.",
+      "Reload the page."
+    ],
+    "checks": [
+      {
+        "check": "After step 1, the header shows \"Cart (0)\"."
+      },
+      {
+        "check": "After step 2, \"Cart (1)\"; after step 3, \"Cart (2)\"; after step 4, \"Cart (3)\"."
+      },
+      {
+        "check": "After the reload, the header still shows \"Cart (3)\".",
+        "guards": "Losing the cart on refresh"
+      }
+    ],
+    "source": "human"
+  },
+  {
+    "id": "KAN-2-TC3",
+    "ticket": "KAN-2",
+    "title": "Cart shows each product once with its quantity and the totals",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Guest shopper: no sign-in needed. The cart is kept in this browser.",
+    "url": "http://127.0.0.1:4180/",
+    "covers": [
+      2,
+      4
+    ],
+    "steps": [
+      "Open the cart from \"Cart (N)\" in the header and click \"Empty cart\", then click \"Demo Shop\" in the header to go back to Products.",
+      "Click \"Add to cart\" on Release Day Hoodie twice.",
+      "Open the cart from \"Cart (2)\" in the header."
+    ],
+    "checks": [
+      {
+        "check": "\"Release Day Hoodie \u00d7 2\" is listed once, not twice.",
+        "guards": "The same product listed on two lines"
+      },
+      {
+        "check": "Subtotal reads $99.98, Shipping reads \"Free\" and Total reads $99.98."
+      },
+      {
+        "check": "Every amount has exactly two decimal places (no $99.97999\u2026).",
+        "guards": "Floating-point totals, as in KAN-6"
+      }
+    ],
+    "notes": "$99.98 is over both $50 (ticket) and $75 (code), so this passes whichever threshold is decided.",
+    "source": "human"
+  },
+  {
+    "id": "KAN-2-TC4",
+    "ticket": "KAN-2",
+    "title": "Just under $50 pays $5.99 shipping",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Guest shopper: no sign-in needed. The cart is kept in this browser.",
+    "url": "http://127.0.0.1:4180/",
+    "covers": [
+      3
+    ],
+    "steps": [
+      "Open the cart from \"Cart (N)\" in the header and click \"Empty cart\", then click \"Demo Shop\" in the header to go back to Products.",
+      "Click \"Add to cart\" on Release Day Hoodie once.",
+      "Open the cart from \"Cart (1)\" in the header."
+    ],
+    "checks": [
+      {
+        "check": "Subtotal reads $49.99 and Shipping reads $5.99."
+      },
+      {
+        "check": "Total reads $55.98, not $55.980000000000004.",
+        "guards": "Floating-point totals, as in KAN-6"
+      }
+    ],
+    "notes": "The just-below edge. No product mix makes exactly $50.00; the unit test 'shipping is free at the threshold' covers that.",
+    "source": "human"
+  },
+  {
+    "id": "KAN-2-TC5",
+    "ticket": "KAN-2",
+    "title": "$50 to $75 ships free (ticket and code disagree)",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Guest shopper: no sign-in needed. The cart is kept in this browser.",
+    "url": "http://127.0.0.1:4180/",
+    "covers": [
+      4
+    ],
+    "steps": [
+      "Open the cart from \"Cart (N)\" in the header and click \"Empty cart\", then click \"Demo Shop\" in the header to go back to Products.",
+      "Click \"Add to cart\" on Release Day Hoodie and on Bug Hunter Tee ($74.98 in total).",
+      "Open the cart from \"Cart (2)\" in the header."
+    ],
+    "checks": [
+      {
+        "check": "Subtotal reads $74.98."
+      },
+      {
+        "check": "Shipping reads \"Free\" and Total reads $74.98.",
+        "guards": "The $50 vs $75 threshold mismatch"
+      },
+      {
+        "check": "No \"Add $\u2026 more for free shipping\" message is shown."
+      }
+    ],
+    "notes": "Known mismatch, expected to fail: the code's FREE_SHIPPING_THRESHOLD is 75 after a PM comment on KAN-2; the acceptance criteria still say $50. Keep failing until one of them changes.",
+    "source": "human"
+  },
+  {
+    "id": "KAN-2-TC6",
+    "ticket": "KAN-2",
+    "title": "An empty cart charges no shipping",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Guest shopper: no sign-in needed. The cart is kept in this browser.",
+    "url": "http://127.0.0.1:4180/",
+    "covers": [
+      5
+    ],
+    "steps": [
+      "Open the cart from \"Cart (N)\" in the header and click \"Empty cart\", then click \"Demo Shop\" in the header to go back to Products.",
+      "Click \"Add to cart\" on QA Mug, then open the cart from \"Cart (1)\".",
+      "Click \"Empty cart\"."
+    ],
+    "checks": [
+      {
+        "check": "After step 2, Shipping reads $5.99."
+      },
+      {
+        "check": "After step 3, the cart says \"Your cart is empty.\", Shipping is not charged (\"Free\" or $0) and Total is $0.",
+        "guards": "Charging $5.99 shipping on an empty cart"
+      },
+      {
+        "check": "Back on Products, the header shows \"Cart (0)\"."
+      }
+    ],
+    "source": "human"
+  },
+  {
+    "ticket": "KAN-2",
+    "covers": [
+      3
+    ],
+    "source": "human",
+    "id": "KAN-2-TC7",
+    "title": "Cart unit tests pass on the branch",
+    "level": "unit",
+    "automation": "auto-qa",
+    "kind": "cli",
+    "steps": [
+      "Run the cart unit tests (test/cart.test.mjs) in a fresh copy of the demo shop."
+    ],
+    "command": {
+      "name": "demo-unit-tests",
+      "args": [
+        "test/cart.test.mjs"
+      ]
+    },
+    "checks": [
+      {
+        "check": "The command ends with exit code 0.",
+        "expect": {
+          "exitCode": 0
+        }
+      },
+      {
+        "check": "The output reads \"\u2139 fail 0\".",
+        "expect": {
+          "outputContains": "\u2139 fail 0"
+        }
+      }
+    ]
+  }
+]

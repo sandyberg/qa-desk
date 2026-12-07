@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "QA Desk Auto QA",
+  "version": "0.2.0",
+  "description": "Connects QA Desk (local pages, and Claude artifacts you approve) to the QA Desk native helper, which runs Claude Code with Claude in Chrome.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAla+Y2eEQ9o5OA4g9FjnAxFuS7C2L5LghlLQW7/GbGx3PsthriJQ7Zcadu3ilQi9Wr/3dnjt3zzGC/LfRa31bcTxl+9PqZl58yIHBt1ddZbBY/lAu30bNMgyXIXWEl1ha7mW2O7eO8yyZOxJKnYdbQvLrm057NGusp+4xj6386Ouz3x2vnxJpflyTGOIJYLTVx2YiVaaEH2Nzzwa0/D8QwTEjItd2IwF31kNVEtsYhg/WvbpZ/dmpsleHJ00/Rd9g/9ngc1OXMQXcEqrbYem6BL5Tps9+5Y1zPHsINJLcSZzwXuB+cE9fqSB+QWmBvirLBk96bXu5MS2Syca8Fy7FCQIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:4173/*",
+        "http://127.0.0.1:4200/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://*.claude.ai/*",
+        "https://*.claudeusercontent.com/*",
+        "https://*.claude.site/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "action": {
+    "default_title": "QA Desk Auto QA",
+    "default_popup": "popup.html"
+  }
+}

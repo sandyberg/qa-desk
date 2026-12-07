@@ -1,0 +1,21 @@
+{
+  "name": "qa-desk",
+  "version": "0.1.0",
+  "description": "QA Desk: a tester's re-skinned Jira",
+  "scripts": {
+    "test": "node --test",
+    "jira:login": "node scripts/jira-login.mjs",
+    "start": "node server/server.mjs",
+    "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_PASS_RATE_THRESHOLD=0 PROMPTFOO_CONFIG_DIR=evals/.promptfoo promptfoo eval -c evals/promptfooconfig.mjs --no-cache -o evals/results/latest.json",
+    "eval:view": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_CONFIG_DIR=evals/.promptfoo promptfoo view",
+    "posteval": "node evals/score.mjs"
+  },
+  "type": "module",
+  "private": "true",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "promptfoo": "^0.127.0"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "_": "Copy to testdata.json (kept on this computer, not committed). One entry per test environment QA Desk may read, read-only, to find test accounts. Production is always refused.",
+  "uat": { "kind": "sqlite", "path": "/absolute/path/to/qadesk-demo-app/db/uat.db" }
+}

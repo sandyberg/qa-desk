@@ -1,0 +1,99 @@
+{
+  "_comment": "QA Desk connectors. Every outside tool is swappable: change a connector's type to switch it.",
+  "tracker": {
+    "type": "auto",
+    "_types": "auto = live Jira when signed in (npm run jira:login), else snapshot | jira-mcp | snapshot",
+    "site": "qadesk.atlassian.net",
+    "cloudId": "bb75692e-4ab5-4b85-98b0-87c9fa432ce3",
+    "projects": [
+      "KAN"
+    ],
+    "snapshotDir": "data/snapshots"
+  },
+  "code": {
+    "type": "github-gh",
+    "repos": [
+      "sandyberg/qadesk-demo-app"
+    ],
+    "linkedTickets": ["subtask", "implements", "is implemented by", "split to", "split from"],
+    "_linkedTickets": "Jira link wordings (and subtask) whose commits count as the ticket's own code, so work split across tickets is found. A plain 'relates to' or 'blocks' link doesn't carry code.",
+    "_deploys": "Where deploys come from. Default: GitHub deployments. Teams that tag releases instead: { \"source\": \"tags\", \"tags\": { \"prod\": \"v*\", \"uat\": \"uat-*\" } } (a glob per environment)."
+  },
+  "flags": {
+    "type": "growthbook-stub",
+    "environments": {
+      "dev": "../../qadesk-demo-app/flags/dev.json",
+      "uat": "../../qadesk-demo-app/flags/uat.json",
+      "prod": "../../qadesk-demo-app/flags/prod.json"
+    },
+    "repo": "sandyberg/qadesk-demo-app",
+    "repoFiles": {
+      "dev": "flags/dev.json",
+      "uat": "flags/uat.json",
+      "prod": "flags/prod.json"
+    },
+    "_repo": "Where the artifact reads the same payloads (through the helper's gh), until a real GrowthBook connector."
+  },
+  "environments": [
+    {
+      "id": "dev",
+      "label": "Dev",
+      "aliases": [
+        "development"
+      ],
+      "url": "http://127.0.0.1:4182/"
+    },
+    {
+      "id": "uat",
+      "label": "UAT",
+      "aliases": [
+        "test",
+        "qa",
+        "staging"
+      ],
+      "url": "http://127.0.0.1:4180/"
+    },
+    {
+      "id": "prod",
+      "label": "Prod",
+      "aliases": [
+        "production"
+      ],
+      "url": "http://127.0.0.1:4181/"
+    }
+  ],
+  "_environments": "In display order. ids match GitHub deployment environments and flag files; aliases are other names tickets and tests use.",
+  "testData": {
+    "envs": ["uat"],
+    "_envs": "Environments whose test data QA Desk may read (read-only) to find accounts that fit a case. Each one also needs a connection on the tester's computer, in auto-qa/helper/testdata.json. Never production."
+  },
+  "releases": {
+    "fixVersions": false,
+    "_fixVersions": "true if the team keeps Jira fix versions: the Releases tab names each deploy by them and lists shipped tickets without one. Releases come from the code either way."
+  },
+  "qa": {
+    "environment": "uat",
+    "statuses": [
+      "In QA"
+    ],
+    "_statuses": "Jira statuses that mean 'ready for QA'. Tickets in them make up the testing queue.",
+    "passTo": [
+      "Ready for Release",
+      "Done"
+    ],
+    "verifiedLabel": "qa-verified",
+    "keepDays": 90,
+    "waitDays": 3,
+    "_casesRepo": "Optional: { \"repo\": \"owner/name\", \"dir\": \".qa/cases\" } where the team keeps approved cases, one <KEY>.json per ticket. QA Desk reads it and marks cases that differ; it doesn't write to it.",
+    "_waitDays": "A ticket in QA longer than this many days, not passed yet, shows under Needs attention.",
+    "_keepDays": "Closed tickets stay in QA Desk this many days, with the evidence for why QA passed them.",
+    "pageUrl": "https://claude.ai/artifact/RADFe46F6HxEXRggcNCkfk",
+    "_pageUrl": "Where QA Desk is published. The comment posted when QA passes a ticket links here for the evidence. Leave out to skip the link.",
+    "_passTo": "When every case passes, QA Desk offers to move the ticket to the first of these statuses Jira allows.",
+    "tester": {
+      "mirror": "none",
+      "_mirror": "What claiming a ticket in QA Desk (\"I'll test this\") also does in Jira: none = nothing (the claim is shared through QA Desk), assignee = assign the ticket to the tester."
+    },
+    "_testingStrategy": "Optional: path (from this file) to the team's own testing strategy for build-test-cases, e.g. ../.qa/testing-strategy.md. Without it, the skill's default is used."
+  }
+}

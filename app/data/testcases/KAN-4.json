@@ -1,0 +1,119 @@
+[
+  {
+    "id": "KAN-4-TC1",
+    "ticket": "KAN-4",
+    "title": "SAVE10 takes 10% off the subtotal",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Guest shopper: no sign-in needed. The cart is kept in this browser.",
+    "url": "http://127.0.0.1:4180/",
+    "covers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "flags": {
+      "promo-codes": true
+    },
+    "steps": [
+      "Open the cart from \"Cart (N)\" in the header and click \"Empty cart\", then click \"Demo Shop\" in the header to go back to Products.",
+      "Click \"Add to cart\" on Release Day Hoodie, then open the cart from \"Cart (1)\".",
+      "Type nope in \"Promo code\" and click \"Apply\".",
+      "Replace it with \" save10 \" (lower case, with spaces) and click \"Apply\"."
+    ],
+    "checks": [
+      {
+        "check": "The cart has a \"Promo code\" field with an \"Apply\" button."
+      },
+      {
+        "check": "After step 3, the message \"That code isn't valid.\" appears and there is no discount."
+      },
+      {
+        "check": "After step 4, the message \"SAVE10 applied: 10% off your subtotal.\" appears and Discount reads -$5.00.",
+        "guards": "Codes rejected for case or spaces"
+      },
+      {
+        "check": "Shipping is still $5.99 (the discount does not apply to shipping)."
+      }
+    ],
+    "notes": "Until the KAN-6 fix is merged, the discount may show as -$4.999, so the third check can fail for that reason.",
+    "source": "human"
+  },
+  {
+    "id": "KAN-4-TC2",
+    "ticket": "KAN-4",
+    "title": "No promo code box in prod while the flag is off",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "Guest shopper: no sign-in needed. The cart is kept in this browser.",
+    "environment": "prod",
+    "url": "http://127.0.0.1:4181/",
+    "covers": [
+      5
+    ],
+    "flags": {
+      "promo-codes": false
+    },
+    "steps": [
+      "Open the cart from \"Cart (N)\" in the header and click \"Empty cart\", then click \"Demo Shop\" in the header to go back to Products.",
+      "Click \"Add to cart\" on QA Mug, then open the cart from \"Cart (1)\"."
+    ],
+    "checks": [
+      {
+        "check": "There is no \"Promo code\" field and no \"Apply\" button.",
+        "guards": "Launching promo codes before marketing is ready"
+      }
+    ],
+    "notes": "promo-codes is off in prod until the marketing launch (dev comment on KAN-4).",
+    "source": "human"
+  },
+  {
+    "id": "KAN-4-TC3",
+    "ticket": "KAN-4",
+    "title": "Prod's flag service says promo codes are off",
+    "level": "integration",
+    "automation": "auto-qa",
+    "kind": "api",
+    "account": "None: the flags endpoint is public.",
+    "environment": "prod",
+    "url": "http://127.0.0.1:4181/",
+    "covers": [
+      5
+    ],
+    "flags": {
+      "promo-codes": false
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/flags.json"
+      }
+    ],
+    "steps": [
+      "Send the request below to prod and read the JSON it returns."
+    ],
+    "checks": [
+      {
+        "check": "The response is 200 with a JSON body.",
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "check": "features.promo-codes.defaultValue is false.",
+        "guards": "The flag turned on in prod before the marketing launch",
+        "expect": {
+          "path": "features.promo-codes.defaultValue",
+          "equals": false
+        }
+      },
+      {
+        "check": "No other flag in prod's payload is on that the ticket doesn't mention.",
+        "guards": "An unrelated flag switched on in prod by mistake"
+      }
+    ],
+    "notes": "Faster than the UI case (KAN-4-TC2) and doesn't depend on the page. The last check has no rule: Claude judges it from the response.",
+    "source": "human"
+  }
+]

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Connect this artifact to this computer?</title><link rel="stylesheet" href="ui.css"></head>
+<body>
+<h1>Connect this artifact to this computer?</h1>
+<p>A Claude artifact wants to use the QA Desk helper on this computer. If you allow it, it can:</p>
+<ul>
+  <li>read code from GitHub with your <code>gh</code> login (read-only), for QA Desk's code and flag checks,</li>
+  <li>start Auto QA runs: Claude Code on your own login, opening only allowed URLs.</li>
+</ul>
+<div class="box"><div class="mute">Artifact</div><code id="tab"></code><div class="mute" style="margin-top:6px">Runs from</div><code id="frame"></code></div>
+<div class="box warn">Only allow artifacts you made or trust. You can remove it later from the QA Desk toolbar button.</div>
+<div class="row"><button class="pri" id="allow">Allow this artifact</button><button id="deny">Don't allow</button></div>
+<script src="pair.js"></script>
+</body></html>

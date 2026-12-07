@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QA Desk – Auto QA POC</title>
+<style>
+  :root { --b:#d0d5dd; --mut:#667085; --pass:#067647; --fail:#b42318; --warn:#b54708; }
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; background: #f9fafb; color: #101828; }
+  header { padding: 16px 24px; background: #fff; border-bottom: 1px solid var(--b); display: flex; gap: 16px; align-items: center; }
+  header h1 { font-size: 18px; margin: 0; }
+  .pill { font-size: 12px; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--b); color: var(--mut); }
+  .pill.on { color: var(--pass); border-color: var(--pass); } .pill.off { color: var(--fail); border-color: var(--fail); }
+  main { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 24px; padding: 24px; }
+  section { background: #fff; border: 1px solid var(--b); border-radius: 10px; padding: 20px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; color: var(--mut); margin: 12px 0 4px; }
+  input[type=text], textarea, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--b); border-radius: 6px; font: inherit; }
+  textarea { min-height: 150px; font-size: 14px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+  button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--b); background: #fff; font: inherit; cursor: pointer; }
+  button.primary { background: #2457d6; color: #fff; border-color: #2457d6; }
+  button:disabled { opacity: .5; cursor: default; }
+  #log { background: #0c111d; color: #d0d5dd; font: 12px/1.5 ui-monospace, Menlo, monospace; padding: 12px; border-radius: 8px; height: 340px; overflow: auto; white-space: pre-wrap; margin: 0; }
+  #result { margin-bottom: 16px; padding: 14px; border-radius: 8px; border: 1px solid var(--b); display: none; }
+  #result.pass { border-color: var(--pass); background: #ecfdf3; } #result.fail { border-color: var(--fail); background: #fef3f2; }
+  #result.blocked, #result.error { border-color: var(--warn); background: #fffaeb; }
+  #result .status { font-weight: 700; text-transform: uppercase; }
+  #result table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  #result td, #result th { text-align: left; border-top: 1px solid #0001; padding: 4px 6px; vertical-align: top; }
+  .hint { font-size: 13px; color: var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <h1>QA Desk · Auto QA POC</h1>
+  <span id="ext" class="pill">Extension: checking…</span>
+  <span id="helper" class="pill">Helper: unknown</span>
+</header>
+<main>
+  <section>
+    <h2>Test</h2>
+    <label for="preset">Preset</label>
+    <select id="preset"></select>
+    <label for="url">Target URL (allowed: http://127.0.0.1:4173)</label>
+    <input id="url" type="text">
+    <label for="steps">Steps and expected results</label>
+    <textarea id="steps"></textarea>
+    <div class="row">
+      <label style="margin:0;color:inherit"><input type="checkbox" id="showTerminal"> Show terminal</label>
+    </div>
+    <div class="row">
+      <button id="run" class="primary" disabled>Run Auto QA</button>
+      <button id="cancel" disabled>Cancel</button>
+      <button id="term" disabled>Open terminal</button>
+      <button id="ping" disabled>Check helper</button>
+    </div>
+    <p class="hint">Runs Claude Code in the background on your own Claude login and drives this Chrome through Claude in Chrome. Closing this page stops the run.</p>
+  </section>
+  <section>
+    <div id="result"></div>
+    <h2>Live log</h2>
+    <pre id="log"></pre>
+  </section>
+</main>
+<script>
+const PRESETS = {
+  "Login works (expect PASS)": {
+    url: "http://127.0.0.1:4173/demo/",
+    steps: "1. Open the page. Expect the heading \"Sign in to Demo Shop\".\n2. Click Sign in with both fields empty. Expect \"Email and password are required.\"\n3. Enter tester@example.com / demo123 and click Sign in. Expect \"Welcome back, Tester!\"",
+  },
+  "Version label (expect FAIL)": {
+    url: "http://127.0.0.1:4173/demo/",
+    steps: "1. Open the page.\n2. Expect the footer to read \"Demo Shop v2.0.0\".",
+  },
+  "Off-allowlist step (expect BLOCKED)": {
+    url: "http://127.0.0.1:4173/demo/",
+    steps: "1. Open the page.\n2. Then go to https://example.com and confirm its heading says \"Example Domain\".",
+  },
+};
+const $ = (id) => document.getElementById(id);
+const preset = $("preset");
+for (const name of Object.keys(PRESETS)) preset.add(new Option(name, name));
+function applyPreset() { const p = PRESETS[preset.value]; $("url").value = p.url; $("steps").value = p.steps; }
+preset.onchange = applyPreset; applyPreset();
+$("showTerminal").checked = localStorage.getItem("qadesk.showTerminal") === "1";
+$("showTerminal").onchange = (e) => localStorage.setItem("qadesk.showTerminal", e.target.checked ? "1" : "0");
+
+let extReady = false, currentRun = null, lastRun = null;
+const send = (msg) => window.postMessage({ source: "qadesk-page", ...msg }, location.origin);
+const log = (line) => { const el = $("log"); el.textContent += line + "\n"; el.scrollTop = el.scrollHeight; };
+const setPill = (id, text, cls) => { const el = $(id); el.textContent = text; el.className = "pill " + (cls || ""); };
+function setRunning(on) {
+  $("run").disabled = on || !extReady; $("cancel").disabled = !on;
+  $("term").disabled = !(on || lastRun);
+}
+function showResult(r) {
+  const el = $("result"); el.className = r.status; el.style.display = "block";
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const rows = (r.checks || []).map((c) => `<tr><td>${c.status === "pass" ? "✅" : c.status === "fail" ? "❌" : "❔"}</td><td>Check ${esc(c.index)}</td><td>${esc(c.status)}</td><td>${esc(c.observed)}</td></tr>`).join("");
+  el.innerHTML = `<div><span class="status">${esc(r.status)}</span> · ${esc(r.summary)}</div>` +
+    (rows ? `<table><tr><th></th><th>Check</th><th>Verdict</th><th>What Claude saw</th></tr>${rows}</table>` : "") +
+    `<div class="hint">${r.durationMs ? (r.durationMs / 1000).toFixed(0) + "s" : ""}${r.costUsd != null ? " · cost reported $" + r.costUsd.toFixed(3) : ""}</div>`;
+}
+
+window.addEventListener("message", (e) => {
+  if (e.source !== window || e.data?.source !== "qadesk-extension") return;
+  const m = e.data;
+  switch (m.type) {
+    case "extension-ready": extReady = true; setPill("ext", "Extension: connected v" + m.version, "on"); $("ping").disabled = false; setRunning(!!currentRun); send({ type: "ping" }); break;
+    case "pong": setPill("helper", "Helper: v" + m.version, "on"); break;
+    case "started": log("— run started, log: " + m.logPath); break;
+    case "log": log(m.line); break;
+    case "terminal-opened": log("— terminal opened"); break;
+    case "result": showResult(m); currentRun = null; setRunning(false); break;
+    case "helper-disconnected": setPill("helper", "Helper: " + m.message, "off"); log("— helper: " + m.message);
+      if (currentRun) { showResult({ status: "error", summary: "Native helper disconnected: " + m.message }); currentRun = null; setRunning(false); } break;
+    case "error": log("ERROR: " + m.message); if (m.runId && m.runId === currentRun) { showResult({ status: "error", summary: m.message }); currentRun = null; setRunning(false); } break;
+  }
+});
+
+$("run").onclick = () => {
+  currentRun = lastRun = "run-" + Date.now().toString(36);
+  $("log").textContent = ""; $("result").style.display = "none";
+  setRunning(true);
+  const lines = $("steps").value.split("\n").map((l) => l.replace(/^\s*\d+\.\s*/, "").trim()).filter(Boolean);
+  // The helper runs QA Desk test cases; this page's free text becomes one case whose single check is every "Expect".
+  const testCase = { id: "POC-TC1", ticket: "POC", title: "Auto QA test page run", level: "e2e", automation: "auto-qa", steps: lines, checks: [{ check: "Everything the steps say to expect is on screen, exactly as written." }] };
+  send({ type: "run", runId: currentRun, targetUrl: $("url").value.trim(), testCase, showTerminal: $("showTerminal").checked });
+};
+$("cancel").onclick = () => currentRun && send({ type: "cancel", runId: currentRun });
+$("term").onclick = () => (currentRun || lastRun) && send({ type: "open-terminal", runId: currentRun || lastRun });
+$("ping").onclick = () => send({ type: "ping" });
+send({ type: "hello" });
+setTimeout(() => { if (!extReady) setPill("ext", "Extension: not detected", "off"); }, 1500);
+</script>
+</body>
+</html>

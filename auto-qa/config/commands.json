@@ -1,0 +1,12 @@
+{
+  "_comment": "Commands QA Desk test cases may run on this computer (QAD-58). Each runs in a fresh shallow copy of its repo, cloned with your own gh login, with a minimal environment and a time limit. A case can only pick a command by name and add arguments that match args.pattern (at most args.max). Running a command runs that repo's code on this computer: list only repos you trust. Remove an entry to turn it off.",
+  "commands": {
+    "demo-unit-tests": {
+      "label": "Demo shop unit tests",
+      "repo": "sandyberg/qadesk-demo-app",
+      "argv": ["node", "--test"],
+      "args": { "max": 3, "pattern": "^test/[\\w.-]+\\.test\\.mjs$" },
+      "timeoutSec": 120
+    }
+  }
+}
