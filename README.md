@@ -8,6 +8,11 @@ calls out where the code and the ticket disagree, and has Claude write the test 
 explain failures. You make every call before anything changes in Jira.
 
 
+![QA Desk: your testing desk for Jira tickets, with Claude as your test partner](docs/qa-desk-intro.png)
+
+**▶ Watch the 2-minute demo below:** one ticket, start to finish, from digging through Jira and GitHub to a failed
+check Claude triages for you.
+
 https://github.com/user-attachments/assets/cc945e60-c5dc-4ced-a8a3-f174158baeb6
 
 **[Open the live demo](https://claude.ai/artifact/RADFe46F6HxEXRggcNCkfk)** (sample Jira project and a demo shop:
