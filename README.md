@@ -7,9 +7,8 @@ comments for why they differ, deploy logs, feature flags, test accounts. QA Desk
 calls out where the code and the ticket disagree, and has Claude write the test cases, run them with you in Chrome and
 explain failures. You make every call before anything changes in Jira.
 
-<!-- Demo video: drag qa-desk-demo.mp4 onto this line in GitHub's editor, and GitHub will replace it with a player. -->
 
-[![QA Desk](docs/qa-desk-intro.png)](https://claude.ai/artifact/RADFe46F6HxEXRggcNCkfk)
+https://github.com/user-attachments/assets/cc945e60-c5dc-4ced-a8a3-f174158baeb6
 
 **[Open the live demo](https://claude.ai/artifact/RADFe46F6HxEXRggcNCkfk)** (sample Jira project and a demo shop:
 [sandyberg/qadesk-demo-app](https://github.com/sandyberg/qadesk-demo-app))
@@ -18,6 +17,7 @@ explain failures. You make every call before anything changes in Jira.
   subtasks), where it's deployed, feature flags that differ between test and production, and test accounts that fit.
 - **Mismatches called out**: "the ticket says free shipping from $50, the code uses $75", with the Jira comment that
   explains why.
+
 - **Test cases from Claude Code skills**: exact clicks and one exact value per check, run guided or as Auto QA in
   Chrome, with a screenshot per check.
 - **The tester decides**: Claude triages failures and drafts the Jira comment or bug; nothing posts until you approve.
