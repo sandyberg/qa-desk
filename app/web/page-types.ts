@@ -348,6 +348,8 @@ export interface PageState {
   // View state:
   att?: string | null;
   listOpen?: boolean;
+  /** Releases tab: the release the readiness chart shows ("next" or repo@sha) */
+  relPick?: string;
   showIntro?: boolean;
   glance?: Record<string, string | null | undefined>;
   cmtOpen?: Record<string, boolean>;

@@ -504,5 +504,35 @@
         "guards": "Code from a linked ticket mixed in without saying where it came from."
       }
     ]
+  },
+  {
+    "id": "QAD-70-TC2",
+    "ticket": "QAD-70",
+    "title": "Releases: pick a past release and see how ready it was when it shipped",
+    "level": "e2e",
+    "automation": "auto-qa",
+    "account": "None: QA Desk with a stand-in Jira, built with the demo's sample release history.",
+    "environment": "local",
+    "url": "http://127.0.0.1:4203/?helper=1#releases",
+    "steps": [
+      "Open the start URL and wait until the Releases page shows a \"Release\" dropdown.",
+      "Read the first card without changing the dropdown.",
+      "In the \"Readiness by release\" card, click the third row (the newest release marked \"(sample)\").",
+      "Read the first card again."
+    ],
+    "checks": [
+      {
+        "check": "Before any click, the dropdown reads \"Next release\", the card's heading reads \"Next release\" with \"NOT READY\", and a coloured bar sits above a legend that includes \"In QA\".",
+        "guards": "The readiness chart doesn't show the next release by default."
+      },
+      {
+        "check": "After the click, the dropdown shows the same release as the clicked row (its date and \"(sample)\"), a \"SAMPLE DATA\" label is next to it, and the heading reads \"SHIPPED READY\" or \"SHIPPED NOT READY\".",
+        "guards": "Made-up history shown without saying so, or the picker and the history rows out of step."
+      },
+      {
+        "check": "The table under the chart has the columns \"On release day\" and \"Now\", and each ticket key starts with \"DEMO-\".",
+        "guards": "Past releases lose the then-vs-now comparison, or sample tickets look like real Jira tickets."
+      }
+    ]
   }
 ]

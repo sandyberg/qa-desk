@@ -33,6 +33,12 @@ Screens (spec: the design brief, `~/Downloads/qa-desk-design-brief.md`):
   with a screenshot per check, and the verdict stays private until a tester approves it. When every case passes: *Update
   the tracker?* (label, move status, "Verified in UAT" comment). A failure opens the triage drawer. **Ask Claude** at the
   bottom.
+- **Releases**: a release picker (the next release, then each deploy to Prod), a bar of its tickets by readiness
+  (passed QA, in QA, in development, failing, closed without a QA pass) and each ticket's cases, as they stood on
+  release day next to where they stand now; and a bar per release to compare them. Release-day readiness is rebuilt
+  from Jira's changelog and the test runs that had finished by then (`app/web/core/readiness.ts`), so nothing new is
+  stored. The public demo adds made-up past releases (`releases.sampleHistory` in the config; tickets `DEMO-n`, labelled
+  Sample) because the demo shop has only a deploy or two.
 - **Auto QA**: every Auto QA case with filter chips (project, status, Claude's verdict), the trust line (approved in a
   row / reviewed / rejected), sections by status, evidence, Approve / Reject, Run / Rerun.
 

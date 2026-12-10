@@ -2,6 +2,7 @@
 // exists at run time. Test cases and results mirror the JSON schemas (app/schemas/).
 import type { TestCase } from "../../schemas/test-case.ts";
 import type { TestResult, NeedsYou } from "../../schemas/test-result.ts";
+import type { ReleaseSnapshot } from "./readiness.ts";
 
 export type { TestCase, TestCheck, CheckExpect, ApiRequest, CaseCommand, TestKind, TestLevel, TestAutomation, HttpMethod } from "../../schemas/test-case.ts";
 export type { TestResult, CheckResult, CheckStatus, ResultStatus, Runner, Review, ReviewState, NeedsYou } from "../../schemas/test-result.ts";
@@ -318,7 +319,7 @@ export interface QaDeskConfig {
   /** The production environment's name, when the config sets one */
   production?: string;
   testData?: { envs?: string[] };
-  releases?: { fixVersions?: boolean };
+  releases?: { fixVersions?: boolean; sampleHistory?: boolean };
   qa?: QaConfig;
   claude?: { bin?: string };
 }
@@ -431,6 +432,8 @@ export interface Bundle {
   };
   skills: { buildTestCases: BuildTestCasesSkill; triage: string; e2e: string; accounts: string };
   tickets: BundleTicket[];
+  /** Made-up release history for the public demo (config releases.sampleHistory); the page labels it "Sample" */
+  sampleReleases?: ReleaseSnapshot[];
 }
 
 // ---------- Auto QA: page <-> extension <-> helper messages ----------

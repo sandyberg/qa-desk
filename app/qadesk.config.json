@@ -69,6 +69,8 @@
   },
   "releases": {
     "fixVersions": false,
+    "sampleHistory": true,
+    "_sampleHistory": "Public demo only: adds made-up past releases (tickets DEMO-n, labelled Sample) to the Releases charts, because the demo shop has only a deploy or two. Leave out or false for a real team: history then comes from Jira's changelog and QA Desk's test runs.",
     "_fixVersions": "true if the team keeps Jira fix versions: the Releases tab names each deploy by them and lists shipped tickets without one. Releases come from the code either way."
   },
   "qa": {
