@@ -28,18 +28,21 @@ to claude.ai there. Then:
 ## Setup (once)
 
 1. Install the GitHub CLI and sign in (`gh auth login`) for code checks.
-   `./helper/install.sh` registers the native host `com.qadesk.auto_qa` for Chrome. Only the extension ID
+   `./helper/install.sh` registers the native host `com.qadesk.auto_qa` for Chrome. The helper is TypeScript
+   (`helper/qa-helper.mts`) that Node 22.18 or later runs directly; re-run `install.sh` after updating from a version
+   whose helper was `qa-helper.mjs`, so Chrome starts the new file. Only the extension ID
    `abfibmaohehnbfilmplgiokcfgghklee` may start it (the ID is fixed by `key` in `extension/manifest.json`).
-2. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → pick `auto-qa/extension`.
+2. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → pick `auto-qa/extension`. The extension is
+   plain JavaScript with no build step: Chrome loads that folder as it is.
 3. Install **Claude in Chrome** (https://claude.ai/chrome), sign in with the same claude.ai account as
    Claude Code, restart Chrome once, and allow it on `127.0.0.1`.
-4. `node serve.mjs`, then open http://127.0.0.1:4173/
+4. `node serve.mts`, then open http://127.0.0.1:4173/
 
 ## Safety rails
 
 - Allowed URLs: `config/allowed-urls.json` has two lists. `pageOrigins` may *start* runs (POC page, QA Desk);
   `targetOrigins` may be *tested* (those plus the demo app's UAT, prod and dev: 4180, 4181, 4182, and QA Desk itself with a stand-in Jira: 4203), so a page under test can't start
-  a run. This file is the one list: after changing it run `node auto-qa/scripts/sync-allowlist.mjs` (it writes the
+  a run. This file is the one list: after changing it run `node auto-qa/scripts/sync-allowlist.mts` (it writes the
   extension's `allowlist.js` and manifest `matches`) and reload the extension. A test fails if they drift. The prompt forbids other sites and the run reports `blocked`.
 - Runs take a QA Desk `testCase` (`plugins/qa-tools/skills/build-test-cases/test-case.schema.json`: account, steps, WHAT TO CHECK) and a
   `mode`. **auto**: Claude judges each check pass / fail / unsure and the result waits for a tester's approval.

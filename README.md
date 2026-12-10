@@ -77,7 +77,7 @@ Read more: `artifact/README.md` (the page), `auto-qa/README.md` (extension, help
 
 ```
 artifact/          build the page into artifact/dist/ and publish it as a Claude artifact
-app/web/           the page; app/web/core/ is the analysis (shared, plain JavaScript)
+app/web/           the page: index.html and main.ts, bundled by esbuild into app.js; app/web/core/ is the analysis (shared TypeScript)
 app/server/        development host and connectors (Jira over MCP, gh, flags)
 app/evals/         evals of QA Desk's own prompts (build-test-cases, triage, find an account)
 auto-qa/           Chrome extension, native helper, allowed URLs
@@ -101,10 +101,15 @@ Then:
 
 ```
 cd app && npm install && npm test
-node auto-qa/scripts/sync-allowlist.mjs --check
+node auto-qa/scripts/sync-allowlist.mts --check
 claude plugin validate plugins/qa-tools
 claude plugin validate plugins/qa-desk-dev
 ```
+
+The code is TypeScript with no compile step for Node: Node 22.18 or later runs the `.ts` and `.mts` files directly (type
+stripping). `npm test` type-checks everything with `tsc --noEmit` (`npm run typecheck` alone), then runs the unit tests.
+The page is the one thing that is bundled: esbuild turns `app/web/main.ts` and `app/web/core/` into `app.js`. The Chrome
+extension stays plain JavaScript, so Chrome loads that folder as it is.
 
 ## Licence
 

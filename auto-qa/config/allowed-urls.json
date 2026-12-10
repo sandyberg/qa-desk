@@ -1,5 +1,5 @@
 {
-  "_comment": "pageOrigins may start Auto QA runs; targetOrigins may be tested. artifactBridge lets Claude artifacts the user approved in the extension start runs and read code with gh. This is the one list: the helper reads it, and node auto-qa/scripts/sync-allowlist.mjs copies it into the extension (allowlist.js, manifest matches). Reload the extension after a change. 4203 is QA Desk itself with a stand-in Jira (app/dogfood/serve.mjs), so Auto QA can test QA Desk.",
+  "_comment": "pageOrigins may start Auto QA runs; targetOrigins may be tested. artifactBridge lets Claude artifacts the user approved in the extension start runs and read code with gh. This is the one list: the helper reads it, and node auto-qa/scripts/sync-allowlist.mts copies it into the extension (allowlist.js, manifest matches). Reload the extension after a change. 4203 is QA Desk itself with a stand-in Jira (app/dogfood/serve.ts), so Auto QA can test QA Desk.",
   "pageOrigins": [
     "http://127.0.0.1:4173",
     "http://127.0.0.1:4200"

@@ -14,14 +14,14 @@ npm run eval:view                             # promptfoo's local dashboard: com
 
 Files:
 
-- `build-test-cases.tests.mjs`: the tests (tickets), **rules** and **rubric**. Add tests here.
-- `promptfooconfig.mjs`: turns those into promptfoo tests. Each rule is a `javascript` assertion; each rubric item is an
+- `build-test-cases.tests.ts`: the tests (tickets), **rules** and **rubric**. Add tests here.
+- `promptfooconfig.ts`: turns those into promptfoo tests. Each rule is a `javascript` assertion; each rubric item is an
   `llm-rubric` assertion.
-- `provider.mjs`: the "model under test" is QA Desk's whole pipeline (ticket from the snapshot, code through `gh`,
+- `provider.ts`: the "model under test" is QA Desk's whole pipeline (ticket from the snapshot, code through `gh`,
   flags, the skill text), not a bare prompt, so a change to any of them shows up.
-- `grader.mjs`: the `llm-rubric` grader is Claude on your own login with **no tools**, so promptfoo's default (OpenAI)
+- `grader.ts`: the `llm-rubric` grader is Claude on your own login with **no tools**, so promptfoo's default (OpenAI)
   grader is never used and no API key is needed.
-- `score.mjs`: runs after each eval and prints the score per assertion (promptfoo's table is per test, and one miss
+- `score.ts`: runs after each eval and prints the score per assertion (promptfoo's table is per test, and one miss
   fails a whole test).
 
 What the tests check:
@@ -35,7 +35,7 @@ What the tests check:
 About $1-1.50 and 2 minutes for the full set. promptfoo runs locally: telemetry, update checks and sharing are off, and
 its database lives in `evals/.promptfoo/` (not committed). Results go to `evals/results/` (not committed).
 
-When a real ticket shows the skill doing something wrong, add a test for it in `build-test-cases.tests.mjs` first, then
+When a real ticket shows the skill doing something wrong, add a test for it in `build-test-cases.tests.ts` first, then
 fix the skill, then run the evals to see the score go up and nothing else go down.
 
 ### History
@@ -56,7 +56,7 @@ tool that only talks to your own Claude login, so they don't reach QA Desk; rech
 
 ## triage-prompt (QAD-61)
 
-This eval runs QA Desk's own triage prompt (`app/web/core/triage.js` plus the skill) on the real KAN tickets from
+This eval runs QA Desk's own triage prompt (`app/web/core/triage.ts` plus the skill) on the real KAN tickets from
 `artifact/dist/data.json`. It covers four failures, one call each, and grades by rule on the JSON QA Desk acts on, with
 no LLM judge. Each failure is scored on four rules:
 - `checkTriage` passes;
@@ -65,7 +65,7 @@ no LLM judge. Each failure is scored on four rules:
 - the answer names what was seen.
 
 ```
-node artifact/build.mjs && env -u ANTHROPIC_API_KEY node app/evals/triage-prompt/run.mjs [--model sonnet]
+node artifact/build.mts && env -u ANTHROPIC_API_KEY node app/evals/triage-prompt/run.ts [--model sonnet]
 ```
 
 The first run scored 0.94. The rounding failure in a KAN-2 run went back to KAN-2, because KAN-2 changed `cart.js`, even though KAN-6 already tracks that rounding bug. The cause: the prompt never listed the project's open bugs. It does now, and the skill says an already-filed bug is that bug (`existingBug`, no new draft). In QA Desk the panel then offers "Link KAN-6 and comment" instead of a new-bug form. Re-run: 1.00 on all four, $0.18.
@@ -75,7 +75,7 @@ The "-$0.00" discount line is in-scope for KAN-4 (settled 2026-12-06): it's in K
 
 ## find-accounts-prompt (QAD-45)
 
-QA Desk's own "Find an account" flow (`app/web/core/accounts.js` with the find-test-accounts skill), run against a real
+QA Desk's own "Find an account" flow (`app/web/core/accounts.ts` with the find-test-accounts skill), run against a real
 read-only test database: the demo shop's UAT accounts (`node db/seed.mjs` in that repo). Two `claude -p` calls per
 case, as in QA Desk: the first turns the account line into conditions and SELECT queries, the read-only connector runs
 them, and the second picks accounts with proof. Graded by rule on what QA Desk would show:
@@ -85,7 +85,7 @@ them, and the second picks accounts with proof. Graded by rule on what QA Desk w
 - every suggestion comes with proof.
 
 ```
-env -u ANTHROPIC_API_KEY node app/evals/find-accounts-prompt/run.mjs [path/to/uat.db] [--model sonnet]
+env -u ANTHROPIC_API_KEY node app/evals/find-accounts-prompt/run.ts [path/to/uat.db] [--model sonnet]
 ```
 
 First run (2026-12-06): 1.00 on all four cases, $0.83. Near misses named the traps (the removed address, the closed
