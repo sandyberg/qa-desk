@@ -16,6 +16,7 @@ import { deployStatus } from "../app/web/core/deploys.ts";
 import { envResolver } from "../app/web/core/envs.ts";
 import { codeKeys } from "../app/web/core/jira.ts";
 import { bundleWeb } from "../app/scripts/bundle-web.ts";
+import { sampleReleases } from "../app/web/core/sample-releases.ts";
 import type { Bundle, CodeLocation, DeploysByRepo, QaDeskConfig, SourceFile } from "../app/web/core/types.ts";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -83,6 +84,9 @@ for (const project of conn.projects) {
     });
   }
 }
+
+// The public demo's made-up release history (releases.sampleHistory); a real team's history is computed in the page.
+if (config.releases?.sampleHistory) out.sampleReleases = sampleReleases({ now: out.exportedAt });
 
 const appJs = await bundleWeb(); // web/main.ts and web/core/, bundled by esbuild (before dist/ is cleared, in case it fails)
 fs.rmSync(dist, { recursive: true, force: true });

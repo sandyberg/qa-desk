@@ -6,6 +6,8 @@ import { analyzeFlags, flagTable, flagText, flagState } from "./core/flags.ts";
 import { deployStatus } from "./core/deploys.ts";
 import { ATTENTION, attentionFor } from "./core/attention.ts";
 import { releases } from "./core/releases.ts";
+import { snapshot, verdict, runsThatCount, orderReleases, type ReleaseSnapshot, type TicketHistory } from "./core/readiness.ts";
+import { statesBar, casesBar, legend, statePill } from "./charts.ts";
 import { smokeChecklist, smokeText } from "./core/smoke.ts";
 import { envResolver } from "./core/envs.ts";
 import { buildPrompt, finalizeDrafts } from "./core/build-test-cases.ts";
@@ -1249,7 +1251,7 @@ function renderReleases() {
   const link = (t: { key: string }) => `<a class="k" href="#${esc(t.key)}">${esc(t.key)}</a>`;
   const row = (t: ReleaseItem, extra = "") => { const d = S.d[t.key]; return `<tr><td>${link(t)}</td><td>${esc(t.summary)}<div class="small mute">${esc(t.status)}</div></td><td><div class="deps">${depChips(d)}</div></td><td>${extra}</td></tr>`; };
   const n = r.next;
-  const nextCard = `<section class="relcard" aria-label="Next release"><h2>Next release ${!n.items.length ? `<span class="relv empty">NOTHING WAITING</span>` : n.ready ? `<span class="relv ready">READY</span>` : `<span class="relv notready">NOT READY</span>`}</h2>
+  const nextCard = `<section class="relcard" aria-label="Next release"><h2>Going out with the next deploy ${!n.items.length ? `<span class="relv empty">NOTHING WAITING</span>` : n.ready ? `<span class="relv ready">READY</span>` : `<span class="relv notready">NOT READY</span>`}</h2>
     <p class="sub">Tickets whose code is in ${esc(Q)} but not yet in ${esc(P)}. They go out with the next deploy to ${esc(P)}.</p>
     ${n.items.length ? `<p class="relnote" style="margin:0 0 8px">${n.ready ? `<b>Every ticket passed QA.</b> Nothing blocks this release.` : `<b>Not ready:</b> ${esc(listJoin(n.blockers))}.`}</p>
     <table class="relt"><colgroup><col class="c1"><col><col class="c3"><col class="c4"></colgroup><tbody>${n.items.map((t) => row(t, `<span class="q ${t.qaLine.cls}">${esc(t.qaLine.text)}</span>`)).join("")}</tbody></table>
@@ -1271,7 +1273,46 @@ function renderReleases() {
   const unknown = S.tickets.length - known.length;
   $("#main").innerHTML = `<div class="review"><div class="rtop"><h1>Releases</h1></div>
     <p class="intro">What's going out next, what shipped, and which feature flags still keep it from users. Releases come from the code: a ticket is released when a deploy to ${esc(P)} first carries its code, whatever its Jira status says.${fv ? " Each deploy is named by the Jira fix versions its tickets carry." : ""}${unknown ? ` ${plural(unknown, "ticket")} with unknown deploys ${unknown === 1 ? "isn't" : "aren't"} shown; connect this computer in Setup to check them.` : ""}</p>
-    ${nextCard}${flagCard}${waitCard}${fvCard}${relCard}</div>`;
+    ${(() => { const all = releaseSnapshots(r); return readinessCard(all) + historyCard(all); })()}${nextCard}${flagCard}${waitCard}${fvCard}${relCard}</div>`;
+}
+// Release readiness charts: each release's tickets as they stood on release day (Jira's changelog and the runs that had
+// finished by then) next to where they stand now. The public demo adds made-up history (bundle.sampleReleases).
+function ticketHistory(k: string): TicketHistory {
+  const d = S.d[k], t = d.ticket;
+  return { key: k, summary: t.summary, status: t.status, statusCategory: t.statusCategory, statusHistory: t.statusHistory, caseIds: cases(d).map((c) => c.id),
+    runs: runsThatCount(runsOf(d)) };
+}
+function releaseSnapshots(r: Releases): ReleaseSnapshot[] {
+  const o = { qaStatuses: cfg().qa?.statuses || ["In QA"], doneStatuses: cfg().qa?.passTo || [] };
+  const next = snapshot("next", null, null, r.next.items.map((t) => ticketHistory(t.key)), o);
+  const past = r.released.filter((g) => g.deploy).map((g) => snapshot(`${g.deploy!.repo}@${g.deploy!.sha}`, g.deploy!.createdAt, g.deploy, g.items.map((t) => ticketHistory(t.key)), o, g.versions));
+  return orderReleases(next, [...past, ...(S.bundle?.sampleReleases || [])]);
+}
+const dayOf = (iso: string | null) => fmtDate(iso).replace(/,? \d{1,2}:\d{2}.*$/, "");
+const relName = (s: ReleaseSnapshot) => (s.id === "next" ? "Next release" : `${s.versions.length ? `${listJoin(s.versions)} · ` : ""}${dayOf(s.at)} · ${(s.deploy?.sha || "").slice(0, 7)}${s.sample ? " (sample)" : ""}`);
+function readinessCard(all: ReleaseSnapshot[]) {
+  const s = all.find((x) => x.id === S.relPick) || all[0]!, v = verdict(s), next = s.id === "next";
+  const badge = next ? (!v.total ? `<span class="relv empty">NOTHING WAITING</span>` : v.ready ? `<span class="relv ready">READY</span>` : `<span class="relv notready">NOT READY</span>`)
+    : v.ready ? `<span class="relv ready">SHIPPED READY</span>` : `<span class="relv notready">SHIPPED NOT READY</span>`;
+  const sub = next ? `${v.passed} of ${plural(v.total, "ticket")} waiting for the next release ${v.passed === 1 ? "has" : "have"} passed QA so far.`
+    : `On release day, ${v.passed} of ${plural(v.total, "ticket")} had passed QA. <i>Now</i> is where each one stands today.`;
+  const link = (k: string) => (S.d[k] ? `<a class="k" href="#${esc(k)}">${esc(k)}</a>` : `<span class="k">${esc(k)}</span>`);
+  // On a phone the column headings are hidden, so each state says which moment it is.
+  const cell = (t: ReleaseSnapshot["tickets"][number]["then"], when: string) => `<span class="mlbl">${when}: </span>${statePill(t)}<div class="small mute">${esc(t.status)}</div>`;
+  const rows = s.tickets.map((t) => `<tr><td>${link(t.key)}</td><td>${esc(t.summary)}</td><td class="cbar">${casesBar(t.then, `${t.key} cases`)}<div class="small mute">${t.then.total ? `${t.then.pass} of ${plural(t.then.total, "case")} passed` : "No test cases"}</div></td><td>${cell(t.then, next ? "Now" : "On release day")}</td>${next ? "" : `<td>${cell(t.now, "Now")}</td>`}</tr>`).join("");
+  return `<section class="relcard" aria-label="Release readiness">
+    <div class="relpick"><label>Release <select data-act="rel-pick">${all.map((x) => `<option value="${esc(x.id)}"${x === s ? " selected" : ""}>${esc(relName(x))}</option>`).join("")}</select></label>${s.sample ? `<span class="relv empty" title="Made-up history: the demo shop has only a few real deploys">SAMPLE DATA</span>` : ""}</div>
+    <h2>${esc(relName(s))} ${badge}</h2>
+    <p class="sub">${sub}</p>
+    ${v.total ? `${statesBar(v.counts, { tall: true, name: `${relName(s)}: tickets by readiness` })}${legend(v.counts)}
+    <table class="relt readt"><thead><tr><th>Ticket</th><th></th><th>Cases${next ? "" : " on release day"}</th><th>${next ? "Now" : "On release day"}</th>${next ? "" : "<th>Now</th>"}</tr></thead><tbody>${rows}</tbody></table>` : `<p class="mute small">No tickets.</p>`}</section>`;
+}
+function historyCard(all: ReleaseSnapshot[]) {
+  const sel = (all.find((x) => x.id === S.relPick) || all[0]!).id;
+  return `<section class="relcard" aria-label="Release history"><h2>Readiness by release</h2>
+    <p class="sub">Each release's tickets as they stood when it shipped (the next release: as they stand now). Pick one to see its tickets.</p>
+    <div class="relhist">${all.map((x) => { const v = verdict(x); return `<button class="hrow ${x.id === sel ? "on" : ""}" data-act="rel-pick" data-id="${esc(x.id)}" aria-pressed="${x.id === sel}"><span class="hname">${esc(relName(x))}</span>${statesBar(v.counts, { name: relName(x) })}<span class="hval">${v.total ? `${v.passed}/${v.total} passed` : "none"}</span></button>`; }).join("")}</div>
+    ${legend()}</section>`;
 }
 function renderReview(items: ReviewItem[]) {
   const f = S.rf, projects = [...new Set(S.tickets.map((k) => k.split("-")[0]))];
@@ -1587,6 +1628,7 @@ document.addEventListener("click", async (e) => {
     else if (act === "fv-cancel") { Object.assign(S.fv[b.dataset.key], { confirm: false, error: null }); render(); }
     else if (act === "fv-save") { b.disabled = true; saveFixVersion(b.dataset.key); }
     else if (act === "smoke-text") { S.smokeOpen = true; S.smokeText = !S.smokeText; render(); }
+    else if (act === "rel-pick") { S.relPick = b.dataset.id; render(); }
     else if (act === "retest-prod") { e.preventDefault(); S.env[b.dataset.key] = prodEnv(); location.hash = b.dataset.key; }
     else if (act === "listtoggle") { S.listOpen = !S.listOpen; render(); }
     else if (act === "att") { e.preventDefault(); S.att = S.att === b.dataset.att ? null : b.dataset.att; S.key = null; render(); }
@@ -1662,6 +1704,7 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", async (e) => {
   const s = e.target as HTMLSelectElement;
+  if (s.dataset.act === "rel-pick") { S.relPick = s.value; render(); return; }
   if (s.dataset.act === "fv-pick") { S.fv[s.dataset.key!].pick = s.value; return; }
   if (s.dataset.act !== "status" && s.dataset.act !== "assignee") return;
   const key = S.key!, v = s.value;
