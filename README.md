@@ -33,9 +33,13 @@ It ships as two things:
 | | What | Who installs it |
 |---|---|---|
 | **QA Desk** | A Claude artifact (one page in claude.ai) plus a Chrome extension and a small native helper, so Claude can drive Chrome and read code with your own `gh` login | Testers |
-| **qa-tools** | A Claude Code plugin with the skills behind it, usable in any repo on their own | Anyone who writes or plans tests |
+| **qa-tools** | A Claude Code plugin with the skills behind it, usable in any repo on their own. Lives in its own repo, [qa-tooling](https://github.com/sandyberg/qa-tooling) | Anyone who writes or plans tests |
 
 ## qa-tools (the plugin)
+
+QA Desk depends on [qa-tooling](https://github.com/sandyberg/qa-tooling), pinned as a git submodule at
+`plugins/qa-tools/`. The page bundles its skills and the helper reads its test-case schema from there.
+
 
 | Skill | What it does |
 |---|---|
@@ -46,16 +50,15 @@ It ships as two things:
 | `component-tests` | One service or UI component run for real through its user's door, only the outside world faked |
 | `integration-tests` | Acts through one service's API and asserts the effect through another's, against running services, nothing mocked between them |
 | `e2e-tests` | Playwright tests that fail when the feature breaks: role locators, exact values, owned data, failures sorted into environment, test and app bugs |
-| `product-review` | Reviews a product screen the way a first-time user meets it, against the users and jobs in the repo's `.qa/product.md` |
 
 ```
-/plugin marketplace add sandyberg/qa-desk
-/plugin install qa-tools@qa-desk
+/plugin marketplace add sandyberg/qa-tooling
+/plugin install qa-tools@qa-tooling
 ```
 
-Every skill is measured: `plugins/qa-tools/evals/` runs each case with and without the plugin
-(`claude plugin eval`), and `app/evals/` scores `build-test-cases` on known tickets with promptfoo. See the READMEs
-there for scores.
+Every skill is measured: qa-tooling's `evals/` runs each case with and without the plugin. In this repo, `app/evals/`
+scores QA Desk's own prompts (`build-test-cases` with promptfoo, triage, find an account), and
+`plugins/qa-desk-dev/` holds `product-review`, a skill for developing QA Desk itself, with its evals.
 
 ## QA Desk (the app)
 
@@ -76,18 +79,31 @@ Read more: `artifact/README.md` (the page), `auto-qa/README.md` (extension, help
 artifact/          build the page into artifact/dist/ and publish it as a Claude artifact
 app/web/           the page; app/web/core/ is the analysis (shared, plain JavaScript)
 app/server/        development host and connectors (Jira over MCP, gh, flags)
-app/evals/         promptfoo evals for build-test-cases
+app/evals/         evals of QA Desk's own prompts (build-test-cases, triage, find an account)
 auto-qa/           Chrome extension, native helper, allowed URLs
-plugins/qa-tools/  the Claude Code plugin: skills and their evals
+plugins/qa-tools/  qa-tooling (git submodule): the QA skills and their evals
+plugins/qa-desk-dev/  product-review, a skill for developing QA Desk, and its evals
 .qa/               this repo's own setup for the skills: product brief
 ```
 
 ## Run the checks
 
+After cloning, fetch qa-tooling and point Claude Code at both plugin folders in this clone (once per machine; Claude
+Code stores plugin sources by absolute path, so the relative paths in `.claude/settings.json` aren't enough on their own):
+
+```
+git submodule update --init
+claude plugin marketplace add ./plugins/qa-tools --scope local && claude plugin install qa-tools@qa-tooling --scope local
+claude plugin marketplace add ./ --scope local && claude plugin install qa-desk-dev@qa-desk --scope local
+```
+
+Then:
+
 ```
 cd app && npm install && npm test
 node auto-qa/scripts/sync-allowlist.mjs --check
 claude plugin validate plugins/qa-tools
+claude plugin validate plugins/qa-desk-dev
 ```
 
 ## Licence

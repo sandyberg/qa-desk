@@ -1,6 +1,6 @@
 # Product brief: QA Desk
 
-Read by the `product-review` skill (qa-tools). Keep it short: who uses the product, the job each came to do, and the
+Read by the `product-review` skill (plugins/qa-desk-dev). Keep it short: who uses the product, the job each came to do, and the
 words they use.
 
 ## What it is

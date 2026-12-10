@@ -2,7 +2,7 @@
 
 Built as a product: every outside tool is a swappable connector. Written fresh; no code, data or keys from any former employer.
 
-- QA Desk is a tester's re-skinned Jira, delivered as a Claude artifact (one page). Testers install only the extension + native helper. Artifact = UI and analysis (`app/web/core/`, shared with the dev server); skills = judgment (the `qa-tools` plugin, `plugins/qa-tools/`; `skills/` holds only dev skills like product-review); helper = hands (Auto QA, read-only `gh`, read-only test data from connections set on the tester's computer, never prod). `app/server` is a dev host.
+- QA Desk is a tester's re-skinned Jira, delivered as a Claude artifact (one page). Testers install only the extension + native helper. Artifact = UI and analysis (`app/web/core/`, shared with the dev server); skills = judgment (the `qa-tools` plugin from the qa-tooling repo, a git submodule at `plugins/qa-tools/`: change skills there and bump the submodule; QA Desk-only dev skills like product-review are in `plugins/qa-desk-dev/`); helper = hands (Auto QA, read-only `gh`, read-only test data from connections set on the tester's computer, never prod). `app/server` is a dev host.
 - Jira: agreed scope and status. `gh`: where the code is. Jira comments and Slack: why they differ.
 - Call out mismatches, including feature flags (GrowthBook first) that differ between test and prod.
 - Auto QA: our Chrome extension -> native helper -> background Claude Code on the user's own `/login` -> Claude in Chrome. Only allowed URLs. API keys can't drive Chrome; clear `ANTHROPIC_API_KEY` for runs. Never collect users' Claude credentials.

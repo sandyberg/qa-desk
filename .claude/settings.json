@@ -1,0 +1,20 @@
+{
+  "enabledPlugins": {
+    "qa-tools@qa-tooling": true,
+    "qa-desk-dev@qa-desk": true
+  },
+  "extraKnownMarketplaces": {
+    "qa-tooling": {
+      "source": {
+        "source": "directory",
+        "path": "./plugins/qa-tools"
+      }
+    },
+    "qa-desk": {
+      "source": {
+        "source": "directory",
+        "path": "./"
+      }
+    }
+  }
+}

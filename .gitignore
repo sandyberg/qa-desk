@@ -15,4 +15,3 @@ artifact/dist/
 artifact/data.json
 app/evals/results/
 app/evals/.promptfoo/
-plugins/qa-tools/evals/results/

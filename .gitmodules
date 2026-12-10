@@ -1,0 +1,3 @@
+[submodule "plugins/qa-tools"]
+	path = plugins/qa-tools
+	url = https://github.com/sandyberg/qa-tooling.git

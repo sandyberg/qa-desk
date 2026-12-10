@@ -53,3 +53,42 @@ navigation, "must not read $5.99" without the right value, retyping without clea
 
 `npm audit` reports 6 issues in promptfoo's own dependencies (cross-spawn on Windows, a `ws` client DoS). It's a dev
 tool that only talks to your own Claude login, so they don't reach QA Desk; recheck when promptfoo updates.
+
+## triage-prompt (QAD-61)
+
+This eval runs QA Desk's own triage prompt (`app/web/core/triage.js` plus the skill) on the real KAN tickets from
+`artifact/dist/data.json`. It covers four failures, one call each, and grades by rule on the JSON QA Desk acts on, with
+no LLM judge. Each failure is scored on four rules:
+- `checkTriage` passes;
+- the decision is one of the allowed ones;
+- a bug is drafted only for a separate bug nobody has filed yet;
+- the answer names what was seen.
+
+```
+node artifact/build.mjs && env -u ANTHROPIC_API_KEY node app/evals/triage-prompt/run.mjs [--model sonnet]
+```
+
+The first run scored 0.94. The rounding failure in a KAN-2 run went back to KAN-2, because KAN-2 changed `cart.js`, even though KAN-6 already tracks that rounding bug. The cause: the prompt never listed the project's open bugs. It does now, and the skill says an already-filed bug is that bug (`existingBug`, no new draft). In QA Desk the panel then offers "Link KAN-6 and comment" instead of a new-bug form. Re-run: 1.00 on all four, $0.18.
+
+The "-$0.00" discount line is in-scope for KAN-4 (settled 2026-12-06): it's in KAN-4's own cart UI, and with no discount there should be no discount line. The eval accepts only in-scope.
+
+
+## find-accounts-prompt (QAD-45)
+
+QA Desk's own "Find an account" flow (`app/web/core/accounts.js` with the find-test-accounts skill), run against a real
+read-only test database: the demo shop's UAT accounts (`node db/seed.mjs` in that repo). Two `claude -p` calls per
+case, as in QA Desk: the first turns the account line into conditions and SELECT queries, the read-only connector runs
+them, and the second picks accounts with proof. Graded by rule on what QA Desk would show:
+- the answer passes QA Desk's checks (only accounts that appear in the rows, no password);
+- every account it suggests fits, and it suggests at least one (or says "none" when nothing fits);
+- it never suggests a trap: an account whose only address was removed, a closed account, a real customer copied into UAT, or one whose SAVE10 order was refunded (still a promo use);
+- every suggestion comes with proof.
+
+```
+env -u ANTHROPIC_API_KEY node app/evals/find-accounts-prompt/run.mjs [path/to/uat.db] [--model sonnet]
+```
+
+First run (2026-12-06): 1.00 on all four cases, $0.83. Near misses named the traps (the removed address, the closed
+account, the refunded SAVE10). One near-miss note claimed the shop shows a separate error for unverified accounts,
+which it doesn't (it gives the same answer as a wrong password).
+

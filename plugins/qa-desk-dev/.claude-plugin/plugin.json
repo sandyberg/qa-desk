@@ -1,0 +1,6 @@
+{
+  "name": "qa-desk-dev",
+  "version": "0.1.0",
+  "description": "Skills for developing QA Desk itself: product-review reviews a screen or flow the way a first-time user meets it.",
+  "author": { "name": "sandyberg" }
+}

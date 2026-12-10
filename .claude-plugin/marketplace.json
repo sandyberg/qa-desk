@@ -1,14 +1,14 @@
 {
   "name": "qa-desk",
-  "description": "QA Desk's plugins: test writing and QA workflow skills for any repo.",
+  "description": "Skills for developing QA Desk. The QA skills themselves are the qa-tools plugin in the qa-tooling marketplace (sandyberg/qa-tooling).",
   "owner": {
-    "name": "QA Desk"
+    "name": "sandyberg"
   },
   "plugins": [
     {
-      "name": "qa-tools",
-      "source": "./plugins/qa-tools",
-      "description": "QA skills: test cases from tickets, failure triage, test planning, unit tests that can fail."
+      "name": "qa-desk-dev",
+      "source": "./plugins/qa-desk-dev",
+      "description": "product-review: review a QA Desk screen or flow the way a first-time user meets it."
     }
   ]
 }
