@@ -39,16 +39,16 @@ Screens (spec: the design brief, `~/Downloads/qa-desk-design-brief.md`):
 ## Build and publish
 
 ```
-node artifact/build.mjs      # no server needed; uses gh, the flag files, and Jira (or the Jira snapshot)
+node artifact/build.mts      # no server needed; uses gh, the flag files, and Jira (or the Jira snapshot)
 ```
 
-`artifact/dist/` = `index.html`, `core/*.js`, and `data.json` (config, the skill, approved test cases from the repo,
+`artifact/dist/` = `index.html`, `app.js` (`app/web/main.ts` and `app/web/core/`, bundled by esbuild), and `data.json` (config, the skill, approved test cases from the repo,
 and the snapshot). Publish that folder.
 
 ## Findings
 
 1. **The UI is portable.** One page runs as the artifact and on the local dev server.
-2. **The engine can live in the page.** The analysis is plain JavaScript; only data access needs the computer, and
+2. **The engine can live in the page.** The analysis is plain TypeScript with no Node or browser APIs; only data access needs the computer, and
    the helper gives exactly that: read-only `gh` and Auto QA.
 3. **Judgment belongs in skills.** `build-test-cases` is a Claude Code skill (`plugins/qa-tools/skills/build-test-cases/SKILL.md`, in the `qa-tools` plugin); the
    artifact and the dev server send the same skill text plus the ticket's context. A tester can also run it straight

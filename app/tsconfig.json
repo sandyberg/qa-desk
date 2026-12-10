@@ -1,0 +1,23 @@
+{
+  // Type checking only (npm run typecheck). Node runs the .ts/.mts files directly (built-in type stripping) and
+  // esbuild bundles the page, so nothing here emits code. Covers app/, auto-qa/ (helper, scripts) and artifact/.
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "target": "es2024",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    // What Node's type stripping can run: imports name the .ts file, type-only imports say so, no enums/namespaces.
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true
+  },
+  "include": ["**/*.ts", "../auto-qa/helper/*.mts", "../auto-qa/scripts/*.mts", "../auto-qa/*.mts", "../artifact/*.mts"],
+  "exclude": ["node_modules", "evals/.promptfoo", "evals/results"]
+}

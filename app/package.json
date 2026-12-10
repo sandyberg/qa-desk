@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "description": "QA Desk: a tester's re-skinned Jira",
   "scripts": {
-    "test": "node --test",
-    "jira:login": "node scripts/jira-login.mjs",
-    "start": "node server/server.mjs",
-    "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_PASS_RATE_THRESHOLD=0 PROMPTFOO_CONFIG_DIR=evals/.promptfoo promptfoo eval -c evals/promptfooconfig.mjs --no-cache -o evals/results/latest.json",
+    "test": "npm run typecheck && node --test 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit",
+    "jira:login": "node scripts/jira-login.ts",
+    "start": "node server/server.ts",
+    "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_PASS_RATE_THRESHOLD=0 PROMPTFOO_CONFIG_DIR=evals/.promptfoo promptfoo eval -c evals/promptfooconfig.ts --no-cache -o evals/results/latest.json",
     "eval:view": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_CONFIG_DIR=evals/.promptfoo promptfoo view",
-    "posteval": "node evals/score.mjs"
+    "posteval": "node evals/score.ts"
   },
   "type": "module",
   "private": "true",
@@ -16,6 +17,12 @@
     "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "devDependencies": {
-    "promptfoo": "^0.127.0"
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "promptfoo": "^0.127.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

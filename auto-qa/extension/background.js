@@ -5,7 +5,7 @@
 //  - local QA Desk pages on PAGE_ORIGINS, and
 //  - Claude artifacts the user approved here, one by one, in an extension-owned window. Every artifact runs
 //    on the same claude.ai hosts, so without that approval any artifact could start Claude runs.
-// The allowed URLs come from config/allowed-urls.json, the one list (QAD-10): scripts/sync-allowlist.mjs writes them here.
+// The allowed URLs come from config/allowed-urls.json, the one list (QAD-10): scripts/sync-allowlist.mts writes them here.
 import { PAGE_ORIGINS, TARGET_ORIGINS, ARTIFACT_BRIDGE } from "./allowlist.js";
 
 const HOST = "com.qadesk.auto_qa";

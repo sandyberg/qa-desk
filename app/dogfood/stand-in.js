@@ -1,4 +1,4 @@
-// Stand-in for claude.ai (storage, Claude, the Jira connector) and for the extension + helper, used by serve.mjs.
+// Stand-in for claude.ai (storage, Claude, the Jira connector) and for the extension + helper, used by serve.ts.
 // Scripted walk-throughs: ?scenario=<name> (see the load handler at the bottom).
 (() => {
   const calls = (window.__calls = []);

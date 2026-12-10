@@ -8,12 +8,15 @@ EXT_ID="abfibmaohehnbfilmplgiokcfgghklee"   # fixed by "key" in extension/manife
 NM_DIR="$HOME/Library/Application Support/Google/Chrome/NativeMessagingHosts"
 
 NODE_BIN="$(command -v node)" || { echo "node not found on PATH"; exit 1; }
+# The helper is TypeScript (qa-helper.mts) that Node runs directly: Node 22.18+ (23.6+ on 23) strips the types by default.
+"$NODE_BIN" -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a >= 24 || (a === 23 && b >= 6) || (a === 22 && b >= 18) ? 0 : 1)' \
+  || { echo "Node $("$NODE_BIN" --version) can't run the helper's TypeScript: install Node 22.18 or newer"; exit 1; }
 CLAUDE_BIN="$(command -v claude)" || { echo "claude not found on PATH"; exit 1; }
 
 # Chrome launches hosts with a minimal environment, so pin absolute paths.
 cat > "$HERE/qa-helper.sh" <<SH
 #!/bin/zsh
-exec "$NODE_BIN" "$HERE/qa-helper.mjs" "\$@"
+exec "$NODE_BIN" "$HERE/qa-helper.mts" "\$@"
 SH
 chmod 755 "$HERE/qa-helper.sh"
 
